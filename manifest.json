@@ -1,0 +1,18 @@
+{
+  "name": "NutriFlow — Bếp Việt Dinh Dưỡng & Từ điển chất",
+  "short_name": "NutriFlow",
+  "description": "Tính BMR/TDEE, thực đơn 14 ngày, 200 nguyên liệu & 210 món ăn 3 miền, Từ điển 14 nhóm chất chuyên sâu, Meal Prep 3 ngày và Tủ lạnh có gì.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#15803D",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
