@@ -4,13 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>NutriFlow V30 — iOS Minimalist & Hướng dẫn chọn Thực đơn, Thực đơn 14 Ngày &amp; Phân tích Ưu/Nhược điểm</title>
-  <meta name="theme-color" content="#15803D" />
+  <meta name="theme-color" content="#0F6B46" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="NutriFlow" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="apple-touch-icon" sizes="167x167" href="./apple-touch-icon-167.png" />
+  <link rel="apple-touch-icon" sizes="152x152" href="./apple-touch-icon-152.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -418,9 +421,7 @@
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
     <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm shrink-0">
-          <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21h10"/><path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/><path d="M11.38 12a2.4 2.4 0 0 1-.4-4.77 2.4 2.4 0 0 1 3.2-2.77 2.4 2.4 0 0 1 3.47-.63 2.4 2.4 0 0 1 3.37 3.37 2.4 2.4 0 0 1-1.1 3.7 2.51 2.51 0 0 1 .03 1.1"/><path d="m13 12 4-4"/><path d="M10.9 7.25A3.99 3.99 0 0 0 4 10c0 .73.2 1.41.54 2"/></svg>
-        </div>
+        <img src="./apple-touch-icon.png" alt="NutriFlow" class="w-8 h-8 sm:w-9 sm:h-9 rounded-[10px] shadow-sm shrink-0 object-cover ring-1 ring-black/5" />
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-[15px] sm:text-lg font-bold tracking-tight text-slate-900 leading-tight truncate">NutriFlow</h1>
@@ -3481,6 +3482,7 @@
       const hasFishSeafood = ingIds.some(id => ['salmon','mackerel','scad_fish','sardine','tuna_fresh','canned_tuna_water','snakehead_fish','tilapia','basa_fish','carp_fish','goby_fish','anchovy_fresh','cobia_fish_ca_bop','shrimp','river_shrimp','squid','octopus','clam_meat','hard_clam','field_crab'].includes(id));
       const hasMeatPoultry = ingIds.some(id => ['chicken_breast','chicken_thigh','chicken_ta','chicken_liver','duck_breast','pork_lean','pork_shoulder','pork_belly','pork_ribs','pork_heart','beef_lean','beef_shank','beef_minced'].includes(id));
       const isVegan = r.diets && (r.diets.includes('vegan') || r.diets.includes('lacto-ovo')) && !hasMeatPoultry && !hasFishSeafood;
+      const isLowFodmap = typeof state !== 'undefined' && state.selectedDietId === 'low-fodmap';
       const hasLeafyVeg = ingIds.some(id => ['broccoli','spinach','water_spinach','choy_sum','bok_choy','napa_cabbage','mustard_green','cabbage','rau_ngot','malabar_spinach','amaranth','jute_leaf','water_celery','asparagus','green_bean'].includes(id));
 
       const isDrinkOrRawSnack = !hasMeatPoultry && !hasFishSeafood && (
@@ -3557,7 +3559,7 @@
               { name: 'Nước cốt chanh tươi hoặc giấm táo hữu cơ', qty: formatSpoonQty(1, mult, 'thìa canh') },
               { name: fishSauceLabel, qty: formatSpoonQty(1, mult, 'thìa cà phê') },
               { name: 'Dầu ô liu Extra Virgin hoặc dầu mè thơm', qty: formatSpoonQty(1, mult, 'thìa cà phê') },
-              { name: 'Tỏi băm nhuyễn + ớt sừng bỏ hạt thái nhỏ', qty: `${Math.max(1, Math.round(mult))} tép tỏi + 1/2 quả ớt` }
+              { name: isLowFodmap ? 'Gừng băm nhuyễn + ớt sừng bỏ hạt (Low-FODMAP: không dùng tỏi tươi)' : 'Tỏi băm nhuyễn + ớt sừng bỏ hạt thái nhỏ', qty: isLowFodmap ? `${formatSpoonQty(0.5, mult, 'thìa cà phê')} gừng + 1/2 quả ớt` : `${Math.max(1, Math.round(mult))} tép tỏi + 1/2 quả ớt` }
             ];
         finishing = /bơ dầm tiêu chanh/.test(titleL)
           ? [
@@ -3574,7 +3576,7 @@
         heatNote = 'Trộn nguội / Chần chín đạm lửa vừa';
       } else if (isSoup) {
         marinade = [
-          { name: 'Hành tím đập dập (hoặc nướng sơ cho thơm nước dùng)', qty: `${Math.max(1, Math.round(mult))} củ` },
+          { name: isLowFodmap ? 'Gừng lát đập dập + phần lá xanh hành lá (Low-FODMAP: bỏ củ hành tím)' : 'Hành tím đập dập (hoặc nướng sơ cho thơm nước dùng)', qty: isLowFodmap ? `${Math.max(3, Math.round(3 * mult))} lát gừng` : `${Math.max(1, Math.round(mult))} củ` },
           ...(hasFishSeafood ? [{ name: 'Gừng tươi thái lát mỏng (khử tanh hiệu quả)', qty: `${Math.max(3, Math.round(3 * mult))} lát` }] : []),
           { name: fishSauceLabel, qty: formatSpoonQty(1, mult, 'thìa cà phê') },
           { name: 'Hạt nêm nấm / muối biển i-ốt (nêm rất nhẹ)', qty: formatSpoonQty(0.33, mult, 'thìa cà phê') }
@@ -3585,29 +3587,29 @@
           { name: 'Chanh tươi + ớt lát ăn kèm khi dọn bát', qty: '1/2 quả chanh' }
         ];
         prepStep = `Sơ chế sạch mùi: ${hasFishSeafood ? 'Rửa cá/hải sản với nước muối pha vài lát gừng rồi thấm khô; ' : hasMeatPoultry ? 'Chần sơ thịt qua nước sôi 1 phút rồi rửa sạch bọt để nước dùng trong; ' : ''}rửa sạch rau củ và cắt khúc vừa ăn.`;
-        marinateStep = 'Ướp đạm trước khi nấu (10 phút): Ướp phần đạm với 1/2 lượng hành tím băm, 1/2 thìa cà phê nước mắm/nước tương và chút tiêu để thịt/cá đậm đà từ bên trong.';
-        finishStep = 'Nêm cuối & Giữ vitamin: Cho rau lá xanh vào sau cùng, sôi lại 1–2 phút thì tắt bếp ngay, lúc này mới nêm phần nước mắm còn lại, rắc hành ngò và tiêu để dậy mùi thơm và giữ trọn Vitamin C.';
+        marinateStep = isLowFodmap ? `Ướp đạm trước khi nấu (10 phút): Ướp phần đạm với gừng băm, 1/2 thìa cà phê ${isVegan ? 'nước tương' : 'nước mắm/nước tương'} và chút tiêu (không dùng hành tím/tỏi theo chuẩn Low-FODMAP).` : `Ướp đạm trước khi nấu (10 phút): Ướp phần đạm với 1/2 lượng hành tím băm, 1/2 thìa cà phê ${isVegan ? 'nước tương' : 'nước mắm/nước tương'} và chút tiêu để nguyên liệu đậm đà từ bên trong.`;
+        finishStep = `Nêm cuối & Giữ vitamin: Cho rau lá xanh vào sau cùng, sôi lại 1–2 phút thì tắt bếp ngay, lúc này mới nêm phần ${isVegan ? 'nước tương' : 'nước mắm'} còn lại, rắc hành ngò và tiêu để dậy mùi thơm và giữ trọn Vitamin C.`;
         heatNote = 'Đun sôi lửa lớn → Hạ lửa nhỏ liu riu';
       } else if (isBraised) {
         marinade = [
           { name: fishSauceLabel, qty: formatSpoonQty(1.5, mult, 'thìa cà phê') },
-          { name: 'Hành tím băm + tỏi băm nhuyễn', qty: `${Math.max(1, Math.round(mult))} củ hành + ${Math.max(2, Math.round(2 * mult))} tép tỏi` },
+          { name: isLowFodmap ? 'Gừng băm + dầu ô liu ướp tỏi lọc sạch bã (chuẩn Low-FODMAP)' : 'Hành tím băm + tỏi băm nhuyễn', qty: isLowFodmap ? formatSpoonQty(0.5, mult, 'thìa cà phê') : `${Math.max(1, Math.round(mult))} củ hành + ${Math.max(2, Math.round(2 * mult))} tép tỏi` },
           { name: 'Tiêu đen xay + ớt bột nhẹ (tùy khẩu vị)', qty: formatSpoonQty(0.5, mult, 'thìa cà phê') },
           ...(hasFishSeafood ? [{ name: 'Gừng thái sợi hoặc nghệ tươi đập dập', qty: `${Math.max(3, Math.round(3 * mult))} lát` }] : [{ name: oysterLabel, qty: formatSpoonQty(0.5, mult, 'thìa cà phê') }])
         ];
         finishing = [
-          { name: 'Hành lá cắt khúc + đầu hành trắng', qty: formatSpoonQty(1, mult, 'nhánh') },
+          { name: isLowFodmap ? 'Phần lá xanh hành lá cắt khúc (bỏ gốc trắng theo Low-FODMAP)' : 'Hành lá cắt khúc + đầu hành trắng', qty: formatSpoonQty(1, mult, 'nhánh') },
           { name: 'Ớt tươi nguyên quả hoặc thái lát', qty: '1/2 quả' },
           { name: 'Tiêu sọ / tiêu đen rắc mặt sau khi tắt bếp', qty: formatSpoonQty(0.25, mult, 'thìa cà phê') }
         ];
         prepStep = `Sơ chế: ${hasFishSeafood ? 'Rửa cá với muối & chanh, khứa nhẹ thân cá để thấm gia vị; ' : 'Rửa sạch thịt/đậu, thấm khô bằng khăn giấy, thái miếng vuông vừa ăn (~2–3cm) để chín đều.'}`;
-        marinateStep = 'Ướp thấm vị (15 phút): Trộn đều nguyên liệu chính với toàn bộ gia vị ướp (hành tỏi băm, nước mắm/nước tương, tiêu) và để nghỉ 15 phút trước khi bắc bếp.';
+        marinateStep = isLowFodmap ? `Ướp thấm vị (15 phút): Trộn đều nguyên liệu chính với gừng băm, ${isVegan ? 'nước tương' : 'nước mắm/nước tương'} và tiêu đen (tránh hành tím & tỏi tươi theo Low-FODMAP), để nghỉ 15 phút trước khi nấu.` : `Ướp thấm vị (15 phút): Trộn đều nguyên liệu chính với toàn bộ gia vị ướp (hành tỏi băm, ${isVegan ? 'nước tương' : 'nước mắm/nước tương'}, tiêu) và để nghỉ 15 phút trước khi bắc bếp.`;
         finishStep = 'Sốt sánh & Trình bày: Khi nước kho/rim sánh nhẹ bám quanh miếng thịt/cá, tắt bếp, rắc hành lá và tiêu đen. Nếu Meal Prep 2–3 ngày, để nguội hẳn rồi chia hộp thủy tinh.';
         heatNote = 'Áp mặt lửa vừa → Rim lửa nhỏ 10–15 phút';
       } else {
         // Xào, áp chảo, nướng, hấp, trứng
         marinade = [
-          { name: 'Tỏi băm hoặc đập dập (phi thơm nhanh)', qty: `${Math.max(2, Math.round(2 * mult))} tép` },
+          { name: isLowFodmap ? 'Gừng băm + phần lá xanh hành lá (Low-FODMAP: thay tỏi tươi)' : 'Tỏi băm hoặc đập dập (phi thơm nhanh)', qty: isLowFodmap ? formatSpoonQty(0.5, mult, 'thìa cà phê') : `${Math.max(2, Math.round(2 * mult))} tép` },
           { name: fishSauceLabel, qty: formatSpoonQty(1, mult, 'thìa cà phê') },
           { name: oysterLabel, qty: formatSpoonQty(0.5, mult, 'thìa cà phê') },
           { name: 'Tiêu đen xay thơm', qty: formatSpoonQty(0.5, mult, 'thìa cà phê') },
@@ -3615,7 +3617,7 @@
         ];
         finishing = [
           { name: 'Hành lá / ngò rí cắt nhỏ', qty: formatSpoonQty(1, mult, 'nhánh') },
-          { name: 'Nước chấm ăn kèm (nước mắm chanh tỏi ớt pha loãng 1:2 hoặc xì dầu tỏi ớt)', qty: formatSpoonQty(1, mult, 'thìa canh') },
+          { name: isVegan ? (isLowFodmap ? 'Nước chấm ăn kèm (xì dầu gừng chanh ớt loãng, không tỏi)' : 'Nước chấm ăn kèm (xì dầu tỏi ớt chanh pha loãng)') : (isLowFodmap ? 'Nước chấm ăn kèm (nước mắm gừng chanh ớt pha loãng 1:2, không tỏi)' : 'Nước chấm ăn kèm (nước mắm chanh tỏi ớt pha loãng 1:2 hoặc xì dầu tỏi ớt)'), qty: formatSpoonQty(1, mult, 'thìa canh') },
           ...(hasLeafyVeg ? [{ name: 'Chút dầu mè rưới sau khi tắt bếp (giúp tăng hấp thu Vitamin A, K)', qty: formatSpoonQty(0.5, mult, 'thìa cà phê') }] : [])
         ];
         prepStep = `Sơ chế chuẩn bếp: ${hasMeatPoultry ? 'Thái thịt mỏng ngang thớ để không bị dai; ' : hasFishSeafood ? 'Thấm thật khô bề mặt cá/tôm trước khi áp chảo để vàng giòn không bắn dầu; ' : ''}rửa rau củ và để ráo nước hoàn toàn.`;

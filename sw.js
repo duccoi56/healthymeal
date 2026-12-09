@@ -1,9 +1,13 @@
-const CACHE_NAME = 'nutriflow-v30-2';
+const CACHE_NAME = 'nutriflow-v30-4';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon.svg',
+  './apple-touch-icon.png',
+  './icon-192.png',
+  './icon-512.png',
+  './favicon-32.png',
   './data/storage.js',
   './data/ingredients.js',
   './data/recipes.js',
