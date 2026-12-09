@@ -1,7 +1,7 @@
 {
-  "name": "NutriFlow — Bếp Việt Dinh Dưỡng & Từ điển chất",
+  "name": "NutriFlow V30 — Bếp Việt Dinh Dưỡng & Nhật ký Hàng ngày",
   "short_name": "NutriFlow",
-  "description": "Tính BMR/TDEE, thực đơn 14 ngày, 200 nguyên liệu & 210 món ăn 3 miền, Từ điển 14 nhóm chất chuyên sâu, Meal Prep 3 ngày và Tủ lạnh có gì.",
+  "description": "Tính BMR/TDEE, thực đơn 14 ngày tối ưu chuẩn Macro theo ngày dương lịch thực tế, đồng hồ nhịn ăn IF 16:8, tự đồng bộ Adaptive TDEE, 188 nguyên liệu & 220 món ăn 3 miền.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#FAF7F2",
