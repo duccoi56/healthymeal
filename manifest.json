@@ -1,42 +1,35 @@
 {
-  "name": "NutriFlow V30 — Bếp Việt Dinh Dưỡng & Nhật ký Hàng ngày",
-  "short_name": "NutriFlow",
-  "description": "Tính BMR/TDEE, thực đơn 14 ngày tối ưu chuẩn Macro theo ngày dương lịch thực tế, đồng hồ nhịn ăn IF 16:8, tự đồng bộ Adaptive TDEE, 188 nguyên liệu & 220 món ăn 3 miền.",
+  "id": "./index.html",
+  "name": "Cẩm Nang Kỹ Năng Sống Toàn Diện",
+  "short_name": "Kỹ Năng Sống",
+  "description": "Cẩm nang kỹ năng sống thực hành v10.1.1 gồm 64 chuyên đề, 138 câu trắc nghiệm, 64 mô phỏng có thanh chỉ số hệ quả, 24 mẫu biểu điền nhanh và bộ công cụ tính toán 2026 dùng ngoại tuyến.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#FAF7F2",
-  "theme_color": "#0F6B46",
-  "lang": "vi",
+  "background_color": "#FAF7F0",
+  "theme_color": "#114B5F",
+  "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     },
     {
-      "src": "./icon-512.png",
+      "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     },
     {
-      "src": "./icon-512.png",
+      "src": "icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    },
-    {
-      "src": "./icon-1024.png",
-      "sizes": "1024x1024",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
     }
   ]
 }
