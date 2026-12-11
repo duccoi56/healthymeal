@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>NutriFlow V30 — iOS Minimalist & Hướng dẫn chọn Thực đơn, Thực đơn 14 Ngày &amp; Phân tích Ưu/Nhược điểm</title>
+  <title>NutriFlow V32 — iOS Gestures &amp; Hướng dẫn chọn Thực đơn 14 Ngày</title>
   <meta name="theme-color" content="#0F6B46" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -25,33 +25,33 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif']
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Inter', 'system-ui', 'sans-serif']
           },
           colors: {
             brand: {
-              50: '#EEF8F1',
-              100: '#D6EFE0',
-              200: '#B0DFC2',
-              300: '#7BC89B',
-              400: '#45AC72',
-              500: '#1E8E4F',
-              600: '#166534',
-              700: '#14532D',
-              800: '#0F3F22',
-              900: '#0A2C18'
+              50: '#ECF7F1',
+              100: '#D4EFE1',
+              200: '#A9DFC4',
+              300: '#72C99F',
+              400: '#34D399',
+              500: '#16794F',
+              600: '#0F6B46',
+              700: '#0B5336',
+              800: '#083D28',
+              900: '#05291B'
             },
             slate: {
-              50: '#F7F3EC',
-              100: '#EFE9DE',
-              200: '#E5DDD0',
-              300: '#D6CCBC',
-              400: '#9E9486',
-              500: '#756C60',
-              600: '#575047',
-              700: '#3F3A34',
-              800: '#2B2723',
-              900: '#1F1C19'
+              50: '#F7F4EE',
+              100: '#EFEAE0',
+              200: '#E5DFD3',
+              300: '#D5CCB9',
+              400: '#787066',
+              500: '#6B6359',
+              600: '#575049',
+              700: '#44403C',
+              800: '#292524',
+              900: '#1C1917'
             }
           }
         }
@@ -60,36 +60,59 @@
   </script>
   <style>
     /* =====================================================================
-       WARM KITCHEN DESIGN SYSTEM (ZERO LIGHT-MODE !important CONFLICTS)
+       V31 iOS NATIVE POLISH × WARM KITCHEN (SUPER RETINA XDR & OLED DARK)
        ===================================================================== */
     :root {
-      --wk-canvas: #FAF6EF;
-      --wk-surface: #FFFDFB;
-      --wk-border: #E7DFD2;
-      --wk-shadow: 0 2px 12px rgba(74, 55, 34, 0.045);
-      --wk-shadow-hover: 0 6px 20px rgba(74, 55, 34, 0.08);
+      --wk-canvas: #F3EFE7;
+      --wk-surface: #FFFFFF;
+      --wk-surface-secondary: #F7F4EE;
+      --wk-border: rgba(28, 25, 23, 0.08);
+      --wk-shadow: 0 2px 10px rgba(28, 25, 23, 0.04), 0 1px 2px rgba(28, 25, 23, 0.03);
+      --wk-shadow-hover: 0 8px 24px rgba(28, 25, 23, 0.08);
     }
 
     html { scroll-behavior: smooth; overscroll-behavior-y: none; }
     header { padding-top: env(safe-area-inset-top); }
     button, a, label, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     .ios-touch-44 { min-width: 44px; min-height: 44px; }
-    #mobileBottomNav .mob-tab-btn { min-height: 48px; user-select: none; -webkit-user-select: none; }
+    #mobileBottomNav .mob-tab-btn {
+      min-height: 48px;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1), color 0.14s ease;
+    }
+    button:not(:disabled), .tab-btn, .diet-pill, .day-pill, .filter-pill, .scope-btn, .week-btn {
+      transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    button:not(:disabled):active, .mob-tab-btn:active, .diet-pill:active, .day-pill:active, .filter-pill:active {
+      transform: scale(0.98);
+    }
     @media (max-width: 767px) {
+      header > div:not(.v32-scroll-progress) { min-height: 52px; }
       [data-check-meal] { width: 40px !important; height: 40px !important; border-radius: 12px !important; font-size: 1rem !important; }
       #btnWaterMinus, #btnWaterPlus { min-height: 36px !important; min-width: 36px !important; }
       .ios-sheet-panel-safe { padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); }
+      main .text-\[10px\], main .text-\[11px\], #recipeModal .text-\[11px\], #obDietDetailModal .text-\[11px\] {
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      main p, #recipeModal li, #recipeModal p, #obDietDetailModal li, #obDietDetailModal p {
+        line-height: 1.55;
+      }
+      #toast {
+        bottom: calc(5.25rem + env(safe-area-inset-bottom)) !important;
+      }
     }
     body {
-      font-family: 'Inter', system-ui, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
       background-color: var(--wk-canvas);
-      color: #2B2723;
+      color: #1C1917;
       -webkit-font-smoothing: antialiased;
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     }
     h1, h2, h3, h4, h5 {
-      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-      letter-spacing: -0.012em;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
+      letter-spacing: -0.015em;
     }
 
     /* Tabular numerals for crisp alignment */
@@ -99,22 +122,25 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Header & Surface Elevation */
+    /* iOS Frosted Glass Header & Grouped Surface Elevation */
     header {
-      background-color: rgba(255, 253, 249, 0.94);
-      border-bottom-color: var(--wk-border);
-      box-shadow: 0 1px 0 rgba(74, 55, 34, 0.04);
+      background-color: rgba(243, 239, 231, 0.84) !important;
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 0.5px solid var(--wk-border) !important;
+      box-shadow: 0 1px 0 rgba(28, 25, 23, 0.03);
     }
     .bg-white.rounded-2xl, .rounded-2xl.bg-white {
       background-color: var(--wk-surface);
       border-color: var(--wk-border);
+      border-radius: 20px;
       box-shadow: var(--wk-shadow);
     }
 
-    /* Hero KPI Target Card */
+    /* Hero KPI Target Card — Botanical Emerald */
     .kpi-target-card {
-      background: linear-gradient(135deg, #166534 0%, #15803D 55%, #1E8E4F 100%);
-      box-shadow: 0 6px 18px rgba(22, 101, 52, 0.22);
+      background: linear-gradient(135deg, #0B5336 0%, #0F6B46 52%, #16794F 100%);
+      box-shadow: 0 8px 22px rgba(15, 107, 70, 0.24);
     }
 
     /* Refined Form Controls */
@@ -122,50 +148,49 @@
       transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
     }
     input:not([type="checkbox"]):not([type="radio"]):focus, select:focus, textarea:focus {
-      border-color: #1E8E4F;
-      box-shadow: 0 0 0 3px rgba(30, 142, 79, 0.14);
+      border-color: #0F6B46;
+      box-shadow: 0 0 0 3px rgba(15, 107, 70, 0.16);
       outline: none;
     }
 
     /* Active State Pills & Tabs (Consistent, High-Contrast in Light & Dark) */
-    .tab-btn { transition: all 0.16s ease; }
     .tab-btn.active {
-      background-color: #166534 !important;
+      background-color: #0F6B46 !important;
       color: #FFFFFF !important;
-      border-color: #166534 !important;
-      box-shadow: 0 2px 8px rgba(22, 101, 52, 0.22);
+      border-color: #0F6B46 !important;
+      box-shadow: 0 2px 8px rgba(15, 107, 70, 0.24);
     }
     .diet-pill.active, .day-pill.active {
-      background-color: #2B2723 !important;
+      background-color: #1C1917 !important;
       color: #FFFFFF !important;
-      border-color: #2B2723 !important;
-      box-shadow: 0 2px 6px rgba(43, 39, 35, 0.18);
+      border-color: #1C1917 !important;
+      box-shadow: 0 2px 6px rgba(28, 25, 23, 0.18);
     }
     .filter-pill.active, .scope-btn.active, .db-mode-btn.active, .week-btn.active {
-      background-color: #166534 !important;
+      background-color: #0F6B46 !important;
       color: #FFFFFF !important;
-      border-color: #166534 !important;
-      box-shadow: 0 1px 4px rgba(22, 101, 52, 0.2);
+      border-color: #0F6B46 !important;
+      box-shadow: 0 1px 4px rgba(15, 107, 70, 0.22);
     }
     .allergen-chip.active {
       background-color: #FEF2F2 !important;
-      color: #B91C1C !important;
+      color: #DC2626 !important;
       border-color: #F87171 !important;
     }
 
     /* Meal Slot Left Accents */
     .meal-accent-breakfast { border-left: 4px solid #D97706 !important; }
-    .meal-accent-lunch { border-left: 4px solid #166534 !important; }
+    .meal-accent-lunch { border-left: 4px solid #0F6B46 !important; }
     .meal-accent-dinner { border-left: 4px solid #EA580C !important; }
     .meal-accent-snack { border-left: 4px solid #0D9488 !important; }
 
     /* Smooth Tab Entrance & Toast */
-    .tab-fade-in { animation: tabFadeIn 0.2s ease-out; }
+    .tab-fade-in { animation: tabFadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
     @keyframes tabFadeIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .toast-enter { animation: slideUp 0.22s ease-out forwards; }
+    .toast-enter { animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     @keyframes slideUp {
       from { opacity: 0; transform: translate(-50%, 12px); }
       to { opacity: 1; transform: translate(-50%, 0); }
@@ -174,7 +199,7 @@
     /* Subtle Custom Scrollbars */
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #D6CCBC; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #D5CCB9; border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: #B8AC99; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -194,112 +219,113 @@
     }
 
     /* =====================================================================
-       UNIFIED WARM ESPRESSO DARK MODE (COMPLETE COVERAGE, ZERO CONTRAST BUGS)
+       V31 OLED DARK MODE — DEEP BOTANICAL OBSIDIAN (iPHONE 13 PRO MAX OLED)
        ===================================================================== */
-    html.dark body { background-color: #161412 !important; color: #F5F0E6 !important; }
-    html.dark #onboardingOverlay > div, html.dark #onboardingOverlay .ob-header-bg { background-color: #161412 !important; border-color: #363029 !important; }
-    html.dark #onboardingOverlay .ob-footer-bg { background-color: #211E1A !important; border-color: #363029 !important; }
-    html.dark header, html.dark #mobileBottomNav {
-      background-color: rgba(24, 21, 18, 0.96) !important;
-      border-color: #363029 !important;
+    html.dark body { background-color: #0B0F0D !important; color: #F4F3EF !important; }
+    html.dark #onboardingOverlay > div, html.dark #onboardingOverlay .ob-header-bg { background-color: #0B0F0D !important; border-color: rgba(255, 255, 255, 0.08) !important; }
+    html.dark #onboardingOverlay .ob-footer-bg { background-color: #151C18 !important; border-color: rgba(255, 255, 255, 0.08) !important; }
+    html.dark header {
+      background-color: rgba(11, 15, 13, 0.82) !important;
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.08) !important;
     }
-    html.dark .bg-white, html.dark .rounded-2xl.bg-white, html.dark .bg-white.rounded-2xl {
-      background-color: #211E1A !important;
-      border-color: #363029 !important;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25) !important;
+    html.dark #mobileBottomNav {
+      background-color: rgba(11, 15, 13, 0.84) !important;
+      border-top: 0.5px solid rgba(255, 255, 255, 0.08) !important;
+    }
+    html.dark .bg-white, html.dark .bg-white\/95, html.dark .bg-white\/90, html.dark .rounded-2xl.bg-white, html.dark .bg-white.rounded-2xl {
+      background-color: #151C18 !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.38) !important;
     }
     html.dark .bg-slate-50, html.dark .bg-slate-50\/40, html.dark .bg-slate-50\/60, html.dark .bg-slate-50\/70 {
-      background-color: #191613 !important;
+      background-color: #111714 !important;
     }
-    html.dark .bg-slate-100 { background-color: #2D2822 !important; }
-    html.dark .bg-slate-200 { background-color: #3A342C !important; }
+    html.dark .bg-slate-100 { background-color: #1E2722 !important; }
+    html.dark .bg-slate-200 { background-color: #27332C !important; }
     html.dark .bg-slate-900 {
-      background-color: #3A332B !important;
-      color: #FAF6EE !important;
-      border-color: #52493E !important;
+      background-color: #1E2722 !important;
+      color: #F4F3EF !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
     }
-    html.dark .hover\:bg-slate-800:hover { background-color: #4A4238 !important; }
-    html.dark .hover\:bg-slate-50:hover, html.dark .hover\:bg-slate-100:hover { background-color: #332D26 !important; }
+    html.dark .hover\:bg-slate-800:hover { background-color: #27332C !important; }
+    html.dark .hover\:bg-slate-50:hover, html.dark .hover\:bg-slate-100:hover { background-color: #222D27 !important; }
 
     html.dark .border-slate-100, html.dark .border-slate-200, html.dark .border-slate-200\/70, html.dark .border-slate-200\/80, html.dark .border-slate-300 {
-      border-color: #3A342C !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
     }
-    html.dark .text-slate-900, html.dark .text-slate-800 { color: #FAF6EE !important; }
-    html.dark .text-slate-700, html.dark .text-slate-600 { color: #D8D0C3 !important; }
-    html.dark .text-slate-500, html.dark .text-slate-400 { color: #A69C8E !important; }
+    html.dark .text-slate-900, html.dark .text-slate-800 { color: #F4F3EF !important; }
+    html.dark .text-slate-700, html.dark .text-slate-600 { color: #CBD5CE !important; }
+    html.dark .text-slate-500, html.dark .text-slate-400 { color: #94A39B !important; }
 
     html.dark input:not([type="checkbox"]):not([type="radio"]), html.dark select, html.dark textarea {
-      background-color: #171411 !important;
-      color: #FAF6EE !important;
-      border-color: #4A433A !important;
+      background-color: #111714 !important;
+      color: #F4F3EF !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
     }
     html.dark input:focus, html.dark select:focus, html.dark textarea:focus {
-      border-color: #45AC72 !important;
-      box-shadow: 0 0 0 3px rgba(69, 172, 114, 0.22) !important;
+      border-color: #34D399 !important;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22) !important;
     }
-    html.dark ::-webkit-scrollbar-thumb { background: #4A433A; }
+    html.dark ::-webkit-scrollbar-thumb { background: #2D3A33; }
 
     /* Dark Mode Active Pills (Guaranteed Crisp Contrast) */
     html.dark .tab-btn.active,
     html.dark .filter-pill.active,
     html.dark .scope-btn.active,
     html.dark .db-mode-btn.active,
-    html.dark .week-btn.active {
-      background-color: #1E8E4F !important;
+    html.dark .week-btn.active,
+    html.dark .diet-pill.active,
+    html.dark .day-pill.active {
+      background-color: #16794F !important;
       color: #FFFFFF !important;
-      border-color: #1E8E4F !important;
-    }
-    html.dark .diet-pill.active, html.dark .day-pill.active {
-      background-color: #1E8E4F !important;
-      color: #FFFFFF !important;
-      border-color: #1E8E4F !important;
+      border-color: #34D399 !important;
     }
     html.dark .allergen-chip.active {
-      background-color: rgba(153, 27, 27, 0.4) !important;
-      color: #FCA5A5 !important;
-      border-color: rgba(248, 113, 113, 0.55) !important;
+      background-color: rgba(153, 27, 27, 0.36) !important;
+      color: #F87171 !important;
+      border-color: rgba(248, 113, 113, 0.5) !important;
     }
-    html.dark .bg-brand-600 { background-color: #1E8E4F !important; color: #FFFFFF !important; }
+    html.dark .bg-brand-600 { background-color: #16794F !important; color: #FFFFFF !important; }
     html.dark .bg-emerald-600 { background-color: #059669 !important; color: #FFFFFF !important; }
     html.dark .text-white { color: #FFFFFF !important; }
 
-    /* Dark Mode Soft Pastel Tints (All Opacity Variants Covered) */
+    /* Dark Mode Soft Pastel Tints (OLED Botanical Balanced) */
     html.dark .bg-brand-50, html.dark .bg-brand-50\/30, html.dark .bg-brand-50\/40, html.dark .bg-brand-50\/70,
-    html.dark .bg-brand-100 { background-color: rgba(22, 101, 52, 0.28) !important; }
+    html.dark .bg-brand-100 { background-color: rgba(15, 107, 70, 0.24) !important; }
     html.dark .border-brand-100, html.dark .border-brand-200, html.dark .border-brand-200\/70, html.dark .border-brand-300 {
-      border-color: rgba(69, 172, 114, 0.4) !important;
+      border-color: rgba(52, 211, 153, 0.32) !important;
     }
-    html.dark .text-brand-600, html.dark .text-brand-700, html.dark .text-brand-800 { color: #6EE7B7 !important; }
+    html.dark .text-brand-600, html.dark .text-brand-700, html.dark .text-brand-800 { color: #34D399 !important; }
 
     html.dark .bg-emerald-50, html.dark .bg-emerald-50\/40, html.dark .bg-emerald-50\/60, html.dark .bg-emerald-50\/70, html.dark .bg-emerald-50\/80, html.dark .bg-emerald-100 {
-      background-color: rgba(6, 78, 59, 0.34) !important;
+      background-color: rgba(6, 78, 59, 0.32) !important;
     }
-    html.dark .border-emerald-100, html.dark .border-emerald-200, html.dark .border-emerald-300 { border-color: rgba(16, 185, 129, 0.4) !important; }
-    html.dark .text-emerald-950, html.dark .text-emerald-900, html.dark .text-emerald-800, html.dark .text-emerald-700, html.dark .text-emerald-600 { color: #6EE7B7 !important; }
+    html.dark .border-emerald-100, html.dark .border-emerald-200, html.dark .border-emerald-300 { border-color: rgba(52, 211, 153, 0.35) !important; }
+    html.dark .text-emerald-950, html.dark .text-emerald-900, html.dark .text-emerald-800, html.dark .text-emerald-700, html.dark .text-emerald-600 { color: #34D399 !important; }
 
     html.dark .bg-amber-50, html.dark .bg-amber-50\/50, html.dark .bg-amber-50\/70, html.dark .bg-amber-50\/80, html.dark .bg-amber-100, html.dark .bg-orange-50 {
-      background-color: rgba(120, 53, 15, 0.34) !important;
+      background-color: rgba(120, 53, 15, 0.32) !important;
     }
-    html.dark .border-amber-100, html.dark .border-amber-200, html.dark .border-amber-200\/70, html.dark .border-amber-300 { border-color: rgba(245, 158, 11, 0.38) !important; }
-    html.dark .text-amber-950, html.dark .text-amber-900, html.dark .text-amber-800, html.dark .text-amber-700, html.dark .text-amber-600, html.dark .text-orange-700 { color: #FCD34D !important; }
+    html.dark .border-amber-100, html.dark .border-amber-200, html.dark .border-amber-200\/70, html.dark .border-amber-300 { border-color: rgba(251, 191, 36, 0.35) !important; }
+    html.dark .text-amber-950, html.dark .text-amber-900, html.dark .text-amber-800, html.dark .text-amber-700, html.dark .text-amber-600, html.dark .text-orange-700 { color: #FBBF24 !important; }
 
     html.dark .bg-sky-50, html.dark .bg-sky-50\/60, html.dark .bg-sky-50\/70, html.dark .bg-sky-50\/80, html.dark .bg-sky-100 {
-      background-color: rgba(12, 74, 110, 0.36) !important;
+      background-color: rgba(12, 74, 110, 0.34) !important;
     }
-    html.dark .border-sky-100, html.dark .border-sky-200 { border-color: rgba(56, 189, 248, 0.38) !important; }
+    html.dark .border-sky-100, html.dark .border-sky-200 { border-color: rgba(56, 189, 248, 0.35) !important; }
     html.dark .text-sky-900, html.dark .text-sky-800, html.dark .text-sky-700, html.dark .text-sky-600 { color: #7DD3FC !important; }
 
-    html.dark .bg-teal-50, html.dark .bg-teal-50\/70 { background-color: rgba(19, 78, 74, 0.36) !important; }
-    html.dark .border-teal-200 { border-color: rgba(45, 212, 191, 0.38) !important; }
+    html.dark .bg-teal-50, html.dark .bg-teal-50\/70 { background-color: rgba(19, 78, 74, 0.34) !important; }
+    html.dark .border-teal-200 { border-color: rgba(45, 212, 191, 0.35) !important; }
     html.dark .text-teal-900, html.dark .text-teal-800, html.dark .text-teal-700 { color: #5EEAD4 !important; }
 
-    html.dark .bg-indigo-50, html.dark .bg-indigo-50\/70 { background-color: rgba(49, 46, 129, 0.36) !important; }
-    html.dark .border-indigo-200 { border-color: rgba(129, 140, 248, 0.38) !important; }
+    html.dark .bg-indigo-50, html.dark .bg-indigo-50\/70 { background-color: rgba(49, 46, 129, 0.34) !important; }
+    html.dark .border-indigo-200 { border-color: rgba(129, 140, 248, 0.35) !important; }
     html.dark .text-indigo-900, html.dark .text-indigo-700 { color: #A5B4FC !important; }
 
-    html.dark .bg-rose-50, html.dark .bg-rose-50\/40, html.dark .bg-rose-50\/60, html.dark .bg-rose-100 { background-color: rgba(136, 19, 55, 0.36) !important; }
-    html.dark .border-rose-200, html.dark .border-rose-200\/80 { border-color: rgba(251, 113, 133, 0.4) !important; }
-    html.dark .text-rose-950, html.dark .text-rose-900, html.dark .text-rose-800, html.dark .text-rose-700, html.dark .text-rose-600 { color: #FDA4AF !important; }
+    html.dark .bg-rose-50, html.dark .bg-rose-50\/40, html.dark .bg-rose-50\/60, html.dark .bg-rose-100 { background-color: rgba(136, 19, 55, 0.34) !important; }
+    html.dark .border-rose-200, html.dark .border-rose-200\/80 { border-color: rgba(248, 113, 113, 0.38) !important; }
+    html.dark .text-rose-950, html.dark .text-rose-900, html.dark .text-rose-800, html.dark .text-rose-700, html.dark .text-rose-600 { color: #F87171 !important; }
 
     /* Hide native Safari/WebKit disclosure triangle when using custom chevron */
     summary::-webkit-details-marker { display: none; }
@@ -323,11 +349,17 @@
       padding-right: 1.25rem !important;
     }
     #mobileBottomNav {
+      background-color: rgba(255, 255, 255, 0.84) !important;
+      backdrop-filter: saturate(180%) blur(24px);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      border-top: 0.5px solid rgba(28, 25, 23, 0.08) !important;
       padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
-      box-shadow: 0 -2px 14px rgba(43, 39, 35, 0.06);
+      box-shadow: 0 -4px 18px rgba(28, 25, 23, 0.05);
     }
     html.dark #mobileBottomNav {
-      box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.38);
+      background-color: rgba(11, 15, 13, 0.84) !important;
+      border-top: 0.5px solid rgba(255, 255, 255, 0.08) !important;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.48);
     }
     @media (max-width: 767px) {
       input:not([type="checkbox"]):not([type="radio"]), select:not(#memberProfileSelect), textarea {
@@ -414,19 +446,143 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
+
+    /* === V32 iOS GESTURES, SCROLL-TO-TOP & COMPACT MODAL HEADER === */
+    .v32-scroll-progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2px !important;
+      min-height: 0 !important;
+      width: 0%;
+      background: linear-gradient(90deg, #0F6B46 0%, #34D399 100%);
+      transition: width 0.08s linear;
+      pointer-events: none;
+      z-index: 20;
+    }
+    html.dark .v32-scroll-progress {
+      background: linear-gradient(90deg, #16794F 0%, #34D399 100%);
+    }
+    .v32-fab-top {
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: rgba(255, 255, 255, 0.88);
+      backdrop-filter: saturate(180%) blur(18px);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      border: 1px solid rgba(28, 25, 23, 0.12);
+      color: #0F6B46;
+      box-shadow: 0 6px 18px rgba(28, 25, 23, 0.14);
+      opacity: 0;
+      transform: translateY(10px) scale(0.92);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
+    }
+    .v32-fab-top.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .v32-fab-top:active {
+      transform: scale(0.93) !important;
+    }
+    html.dark .v32-fab-top {
+      background-color: rgba(21, 28, 24, 0.88);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #34D399;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+    #btnScrollTopMain {
+      position: fixed;
+      right: 1rem;
+      bottom: 1.5rem;
+      z-index: 42;
+    }
+    @media (max-width: 767px) {
+      #btnScrollTopMain {
+        bottom: calc(5.15rem + env(safe-area-inset-bottom));
+        right: 0.875rem;
+      }
+    }
+    #recipeModalHeader #modalBadges {
+      max-height: 90px;
+      opacity: 1;
+      overflow: hidden;
+      transition: max-height 0.22s ease, opacity 0.18s ease, margin-bottom 0.2s ease;
+    }
+    #recipeModalHeader.compact {
+      padding-top: 0.5rem;
+      padding-bottom: 0.55rem;
+    }
+    #recipeModalHeader.compact #modalBadges {
+      max-height: 0;
+      opacity: 0;
+      margin-bottom: 0;
+    }
+    #recipeModalHeader.compact #modalTitle {
+      font-size: 0.95rem;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .v32-jump-pill {
+      padding: 0.28rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid rgba(28, 25, 23, 0.1);
+      background-color: #F7F4EE;
+      color: #44403C;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .v32-jump-pill.active, .v32-jump-pill:hover {
+      background-color: #ECF7F1;
+      border-color: rgba(15, 107, 70, 0.35);
+      color: #0F6B46;
+    }
+    html.dark .v32-jump-pill {
+      background-color: #1E2722;
+      border-color: rgba(255, 255, 255, 0.1);
+      color: #CBD5CE;
+    }
+    html.dark .v32-jump-pill.active, html.dark .v32-jump-pill:hover {
+      background-color: rgba(15, 107, 70, 0.32);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #34D399;
+    }
+    .v32-sheet-dragging {
+      transition: none !important;
+      animation: none !important;
+      will-change: transform;
+    }
+    .v32-sheet-snap {
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      animation: none !important;
+    }
+    [data-sheet-drag-zone] {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Header -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+  <header id="mainHeader" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div id="mainScrollProgress" class="v32-scroll-progress"></div>
     <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <img src="./apple-touch-icon.png" alt="NutriFlow" class="w-8 h-8 sm:w-9 sm:h-9 rounded-[10px] shadow-sm shrink-0 object-cover ring-1 ring-black/5" />
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-[15px] sm:text-lg font-bold tracking-tight text-slate-900 leading-tight truncate">NutriFlow</h1>
-            <span class="hidden sm:inline text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-brand-50 text-brand-700 border border-brand-100">V30 • iOS MINIMALIST</span>
-            <span class="sm:hidden text-[9px] font-bold px-1.5 py-0.5 rounded bg-brand-50 text-brand-700 border border-brand-100">V30</span>
+            <span class="hidden sm:inline text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">V32 • iOS NATIVE</span>
+            <span class="sm:hidden text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-100">V32</span>
           </div>
           <p class="text-xs text-slate-500 hidden sm:block">188 nguyên liệu • 220 món ăn • 12 chế độ • 26 dưỡng chất</p>
         </div>
@@ -1357,8 +1513,8 @@
 
   <!-- V29: iOS Bottom Sheet Ingredient Picker for Fridge -->
   <div id="fridgePickerSheet" class="hidden fixed inset-0 z-[55] bg-slate-900/50 backdrop-blur-sm flex items-end md:items-center md:justify-center md:p-4" role="dialog" aria-modal="true" aria-label="Chọn nguyên liệu trong tủ lạnh">
-    <div class="ios-sheet-enter ios-sheet-panel-safe w-full md:max-w-xl bg-white rounded-t-3xl md:rounded-3xl border-t md:border border-slate-200 shadow-2xl max-h-[88vh] flex flex-col overflow-hidden">
-      <div class="pt-3 pb-2 px-5 border-b border-slate-100 space-y-2">
+    <div data-sheet-panel class="ios-sheet-enter ios-sheet-panel-safe w-full md:max-w-xl bg-white rounded-t-3xl md:rounded-3xl border-t md:border border-slate-200 shadow-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div data-sheet-drag-zone class="pt-3 pb-2 px-5 border-b border-slate-100 space-y-2">
         <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto md:hidden"></div>
         <div class="flex items-center justify-between gap-2">
           <h3 class="text-base font-extrabold text-slate-900">🧊 Thêm đồ đang có trong tủ lạnh</h3>
@@ -1381,14 +1537,16 @@
 
 <!-- V22: Personalized KPI Explainer Bottom Sheet (iOS) / Modal (Desktop) -->
   <div id="kpiExplainSheet" class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-end md:items-center md:justify-center md:p-4" role="dialog" aria-modal="true" aria-labelledby="kpiExplainTitle">
-    <div class="kpi-sheet-panel ios-sheet-enter w-full md:max-w-lg bg-white rounded-t-3xl md:rounded-3xl border-t md:border border-slate-200 p-5 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto">
-      <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto -mt-1 mb-1 md:hidden"></div>
-      <div class="flex items-start justify-between gap-3">
+    <div data-sheet-panel class="kpi-sheet-panel ios-sheet-enter w-full md:max-w-lg bg-white rounded-t-3xl md:rounded-3xl border-t md:border border-slate-200 p-5 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto">
+      <div data-sheet-drag-zone class="-mx-5 -mt-5 px-5 pt-4 pb-2">
+        <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-2.5 md:hidden"></div>
+        <div class="flex items-start justify-between gap-3">
         <div>
           <span id="kpiExplainBadge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700">Chỉ số cá nhân</span>
           <h3 id="kpiExplainTitle" class="text-lg font-extrabold text-slate-900 mt-1">BMR — Tỷ lệ trao đổi chất cơ bản</h3>
         </div>
         <button type="button" id="btnCloseKpiExplain" aria-label="Đóng giải thích" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 transition">✕</button>
+        </div>
       </div>
 
       <div id="kpiExplainBody" class="space-y-3.5 text-sm text-slate-700"></div>
@@ -1417,11 +1575,13 @@
 
   <!-- iOS Bottom Sheet Drawer for Secondary Tabs ("Khám phá") -->
   <div id="mobileMoreSheet" class="hidden md:hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-end" role="dialog" aria-modal="true" aria-label="Khám phá NutriFlow">
-    <div class="ios-sheet-enter ios-sheet-panel-safe w-full bg-white rounded-t-3xl border-t border-slate-200 p-5 space-y-4 shadow-2xl">
-      <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto -mt-1 mb-1"></div>
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-slate-900">Khám phá &amp; Thiết lập</h3>
-        <button type="button" id="btnCloseMoreSheet" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+    <div data-sheet-panel class="ios-sheet-enter ios-sheet-panel-safe w-full bg-white rounded-t-3xl border-t border-slate-200 p-5 space-y-4 shadow-2xl">
+      <div data-sheet-drag-zone class="-mx-5 -mt-5 px-5 pt-3.5 pb-2">
+        <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-2.5"></div>
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-slate-900">Khám phá &amp; Thiết lập</h3>
+          <button type="button" id="btnCloseMoreSheet" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
       </div>
       <div class="grid grid-cols-2 gap-2.5">
         <button type="button" data-sheet-tab="calculator" class="flex items-center gap-2.5 p-3.5 rounded-2xl border border-brand-200 bg-brand-50/50 hover:bg-brand-50 text-left">
@@ -1448,20 +1608,36 @@
     </div>
   </div>
 
-  <!-- Recipe Detail Modal (Step-by-step + Low-Salt & Low-Oil Tips) -->
+  <!-- Recipe Detail Modal (V32: Swipe-to-Dismiss + Compact Header + Quick-Jump + Thumb Footer) -->
   <div id="recipeModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4" role="dialog" aria-modal="true">
-    <div class="ios-sheet-enter ios-sheet-panel-safe bg-white rounded-t-3xl md:rounded-2xl border-t md:border border-slate-200 shadow-2xl max-w-2xl w-full max-h-[92vh] md:max-h-[88vh] flex flex-col overflow-hidden">
-      <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mt-2.5 md:hidden shrink-0"></div>
-      <div class="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3">
-        <div>
-          <div id="modalBadges" class="flex flex-wrap gap-1.5 mb-1"></div>
-          <h3 id="modalTitle" class="text-base sm:text-lg font-bold text-slate-900">Tên món ăn</h3>
+    <div data-sheet-panel class="relative ios-sheet-enter bg-white rounded-t-3xl md:rounded-2xl border-t md:border border-slate-200 shadow-2xl max-w-2xl w-full max-h-[92vh] md:max-h-[88vh] flex flex-col overflow-hidden">
+      <div id="recipeModalHeader" data-sheet-drag-zone class="relative px-5 pt-2.5 pb-3 border-b border-slate-200 shrink-0 transition-all duration-200">
+        <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-2.5 md:hidden"></div>
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div id="modalBadges" class="flex flex-wrap gap-1.5 mb-1.5"></div>
+            <h3 id="modalTitle" class="text-base sm:text-lg font-bold text-slate-900 cursor-pointer" title="Chạm để cuộn lên đầu công thức">Tên món ăn</h3>
+          </div>
+          <button type="button" id="btnCloseModal" class="p-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition shrink-0" aria-label="Đóng">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
         </div>
-        <button type="button" id="btnCloseModal" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition" aria-label="Đóng">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <div id="recipeQuickJump" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2.5 -mb-0.5">
+          <button type="button" data-jump-sec="recSecIngredients" class="v32-jump-pill">🥬 Nguyên liệu</button>
+          <button type="button" data-jump-sec="recSecSteps" class="v32-jump-pill">🍳 Cách làm</button>
+          <button type="button" data-jump-sec="recSecProsCons" class="v32-jump-pill">⚖️ Ưu/Nhược</button>
+          <button type="button" data-jump-sec="recSecNutrients" class="v32-jump-pill">🧬 26 Vi chất</button>
+        </div>
+        <div id="recipeScrollProgress" class="v32-scroll-progress"></div>
       </div>
-      <div id="modalBody" class="p-5 overflow-y-auto space-y-5 text-sm"></div>
+      <div id="modalBody" class="relative p-5 overflow-y-auto space-y-5 text-sm flex-1"></div>
+      <button type="button" id="btnScrollTopRecipe" class="v32-fab-top absolute right-4 bottom-20 z-20" aria-label="Lên đầu công thức" title="Lên đầu công thức">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+      </button>
+      <div class="px-4 py-2.5 border-t border-slate-200 bg-white/95 backdrop-blur flex items-center justify-between gap-2.5 shrink-0" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));">
+        <button type="button" id="btnFooterCookMode" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5 transition">👨‍🍳 <span>Chữ to khi nấu</span></button>
+        <button type="button" id="btnCloseModalFooter" class="flex-1 max-w-[160px] py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">Đóng</button>
+      </div>
     </div>
   </div>
 
@@ -1469,7 +1645,7 @@
   <footer class="border-t border-slate-200 bg-white mt-10">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-500">
       <p><strong>Lưu ý y khoa:</strong> Dữ liệu dinh dưỡng, công thức 3 miền, mẹo giảm muối/dầu và dự toán giá chỉ mang tính tham khảo phổ thông, không thay thế tư vấn bác sĩ hoặc chuyên gia dinh dưỡng lâm sàng.</p>
-      <span class="shrink-0 text-slate-400">NutriFlow V30</span>
+      <span class="shrink-0 text-slate-400">NutriFlow V32</span>
     </div>
   </footer>
 
@@ -1506,8 +1682,8 @@
 
   <!-- V30: Deep Diet Pros/Cons & Warnings Sheet inside Onboarding -->
   <div id="obDietDetailSheet" class="hidden fixed inset-0 z-[80] bg-slate-900/55 backdrop-blur-sm flex items-end md:items-center justify-center md:p-4" role="dialog" aria-modal="true" aria-label="Chi tiết ưu nhược điểm chế độ ăn">
-    <div class="ios-sheet-enter ios-sheet-panel-safe w-full md:max-w-lg bg-white rounded-t-3xl md:rounded-3xl border-t md:border border-slate-200 shadow-2xl max-h-[88vh] flex flex-col overflow-hidden">
-      <div class="pt-3 pb-2.5 px-5 border-b border-slate-100 space-y-1.5 shrink-0">
+    <div data-sheet-panel class="relative ios-sheet-enter ios-sheet-panel-safe w-full md:max-w-lg bg-white rounded-t-3xl md:rounded-3xl border-t md:border border-slate-200 shadow-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div data-sheet-drag-zone class="pt-3 pb-2.5 px-5 border-b border-slate-100 space-y-1.5 shrink-0">
         <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto md:hidden"></div>
         <div class="flex items-start justify-between gap-3">
           <div>
@@ -1518,14 +1694,22 @@
         </div>
       </div>
       <div id="obDetailBody" class="p-5 overflow-y-auto space-y-3.5 text-xs sm:text-sm flex-1"></div>
+      <button type="button" id="btnScrollTopObDetail" class="v32-fab-top absolute right-4 bottom-20 z-20" aria-label="Lên đầu trang" title="Lên đầu trang">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+      </button>
       <div class="px-5 py-3 border-t border-slate-200 bg-white shrink-0">
         <button type="button" id="btnObDetailChoose" class="w-full py-3 px-4 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-extrabold shadow-sm active:scale-[0.98] transition">Chọn chế độ ăn này</button>
       </div>
     </div>
   </div>
 
+  <!-- V32: Floating Scroll-to-Top Button (Thumb Zone) -->
+  <button type="button" id="btnScrollTopMain" class="v32-fab-top" aria-label="Cuộn lên đầu trang" title="Lên đầu trang">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+  </button>
+
   <!-- Toast -->
-  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 backdrop-blur-md text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-2xl shadow-xl border border-white/10 max-w-[90vw] text-center"></div>
 
   <script src="./data/storage.js"></script>
   <script src="./data/ingredients.js"></script>
@@ -3697,7 +3881,7 @@
           <div class="rounded-xl bg-amber-50 p-2.5"><p class="text-[11px] text-amber-700 font-medium">Fat</p><p class="font-bold text-slate-900">${r.fat}g</p></div>
           <div class="rounded-xl bg-slate-100 p-2.5"><p class="text-[11px] text-slate-600 font-medium">Natri / Xơ</p><p class="font-bold text-slate-900 text-xs mt-0.5">${r.micro.sodium}mg • ${r.micro.fiber}g</p></div>
         </div>
-        <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-[11px] text-slate-600 space-y-2">
+        <div id="recSecNutrients" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-[11px] text-slate-600 space-y-2">
           <div class="flex flex-wrap gap-x-3 gap-y-1 tabular-nums">
             <span><strong>Mỡ bão hòa:</strong> ${r.micro.satFat ?? 0}g</span>
             <span><strong>Đường thêm:</strong> ${r.addedSugar}g</span>
@@ -3708,7 +3892,7 @@
             <span><strong>I-ốt:</strong> ${r.micro.iodine ?? 0}µg</span>
             <span><strong>Choline:</strong> ${r.micro.choline ?? 0}mg</span>
           </div>
-          <details class="group pt-1 border-t border-slate-200/70">
+          <details id="rec26Details" class="group pt-1 border-t border-slate-200/70">
             <summary class="text-[11px] font-semibold text-brand-700 cursor-pointer select-none list-none flex items-center justify-between">
               <span>Xem đủ 26 dưỡng chất của món này</span>
               <span class="text-[10px] text-slate-400 group-open:rotate-180 transition-transform">▾</span>
@@ -3752,10 +3936,13 @@
           </div>
         </div>
 
-        <div class="space-y-1.5">
-          <p class="text-[11px] font-bold text-slate-600">✋ Ước lượng khẩu phần bằng bàn tay (không cần cân):</p>
-          ${renderHandPortionCards()}
-        </div>
+        <details class="group rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5">
+          <summary class="text-xs font-bold text-slate-700 cursor-pointer select-none list-none flex items-center justify-between gap-2">
+            <span>✋ Ước lượng khẩu phần bằng bàn tay (không cần cân)</span>
+            <span class="text-[11px] text-brand-700 font-semibold shrink-0 group-open:rotate-180 transition-transform">▾</span>
+          </summary>
+          <div class="pt-2.5">${renderHandPortionCards()}</div>
+        </details>
         ${(() => {
           const swaps = r.items.map(it => SMART_SWAPS[it.ingId] ? `<li><strong>${INGREDIENTS[it.ingId].name}:</strong> đổi sang ${SMART_SWAPS[it.ingId]}</li>` : '').filter(Boolean);
           return swaps.length ? `<div class="rounded-xl bg-teal-50 border border-teal-200 px-3 py-2 text-[11px] text-teal-900 space-y-1"><p class="font-bold">🔄 Gợi ý thay thế nguyên liệu tương đương (khi hết hàng / muốn tiết kiệm):</p><ul class="list-disc pl-4 space-y-0.5">${swaps.slice(0, 3).join('')}</ul></div>` : '';
@@ -3774,7 +3961,7 @@
           const dishEval = analyzeDishProsCons(r, getDiet(state.selectedDietId));
           const tips = getDishPrepAndVitaminTips(r);
           return `
-            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
+            <div id="recSecProsCons" class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
               <p class="text-xs font-bold uppercase tracking-wider text-slate-800">⚖️ Đánh giá Ưu – Nhược điểm món ăn &amp; Meal Prep</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                 <div class="rounded-xl bg-emerald-50/80 border border-emerald-200 p-2.5 space-y-1">
@@ -3806,7 +3993,7 @@
           `;
         })()}
 
-        <div>
+        <div id="recSecIngredients">
           <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Nguyên liệu chính &amp; quy đổi đơn vị Việt (bấm đánh dấu đã chuẩn bị)</h4>
           <ul class="space-y-1.5">
             ${r.items.filter(({ ingId }) => ingId !== 'seasoning_std').map(({ ingId, grams }, idx) => {
@@ -3855,7 +4042,7 @@
           </div>
         ` : ''}
 
-        <div>
+        <div id="recSecSteps">
           <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">${isOut ? 'Hướng dẫn gọi món &amp; ăn chuẩn tại quán' : 'Quy trình nấu chi tiết từng bước (bấm để gạch ngang bước đã xong)'}</h4>
           <ol class="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
             ${cul ? cul.fullSteps.map(st => {
@@ -3869,8 +4056,35 @@
 
       const bodyEl = document.getElementById('modalBody');
       bodyEl.classList.remove('cooking-mode-active');
+      bodyEl.scrollTop = 0;
+      const recHeader = document.getElementById('recipeModalHeader');
+      if (recHeader) recHeader.classList.remove('compact');
+      const recProg = document.getElementById('recipeScrollProgress');
+      if (recProg) recProg.style.width = '0%';
+      const recFab = document.getElementById('btnScrollTopRecipe');
+      if (recFab) recFab.classList.remove('visible');
+      const jumpBar = document.getElementById('recipeQuickJump');
+      if (jumpBar) {
+        jumpBar.querySelectorAll('[data-jump-sec]').forEach(b => b.classList.remove('active'));
+        const stepPill = jumpBar.querySelector('[data-jump-sec="recSecSteps"]');
+        if (stepPill) stepPill.textContent = isOut ? '🍜 Cách gọi món' : '🍳 Cách làm';
+      }
+      const syncCookBtn = (active) => {
+        const fb = document.getElementById('btnFooterCookMode');
+        if (!fb) return;
+        fb.classList.toggle('bg-brand-50', active);
+        fb.classList.toggle('text-brand-700', active);
+        fb.classList.toggle('border', active);
+        fb.classList.toggle('border-brand-300', active);
+        fb.classList.toggle('bg-slate-100', !active);
+        fb.classList.toggle('text-slate-800', !active);
+      };
+      syncCookBtn(false);
       const cookToggle = document.getElementById('toggleCookingMode');
-      if (cookToggle) cookToggle.addEventListener('change', e => bodyEl.classList.toggle('cooking-mode-active', e.target.checked));
+      if (cookToggle) cookToggle.addEventListener('change', e => {
+        bodyEl.classList.toggle('cooking-mode-active', e.target.checked);
+        syncCookBtn(e.target.checked);
+      });
       bodyEl.querySelectorAll('.cook-check').forEach(cb => cb.addEventListener('change', e => {
         const sp = e.target.nextElementSibling;
         if (sp) sp.classList.toggle('line-through', e.target.checked);
@@ -5183,8 +5397,9 @@
         const activeDiet = getDiet(state.selectedDietId);
 
         const renderFridgeCard = ({ recipe: r, matched, missing, pct }) => {
-          const miss1 = missing.length === 1 ? missing[0] : null;
-          const miss1Name = miss1 && INGREDIENTS[miss1.ingId] ? INGREDIENTS[miss1.ingId].name : '';
+          const missNames = missing.map(x => (INGREDIENTS[x.ingId] && INGREDIENTS[x.ingId].name) || x.ingId).filter(Boolean);
+          const pushPayload = missNames.join('||');
+          const giPart = r.giEstimate > 0 ? ` • GI ~${r.giEstimate}` : '';
           return `
             <div class="rounded-2xl border ${missing.length === 0 ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white'} p-3.5 flex flex-col justify-between gap-2.5 shadow-sm">
               <div class="flex items-start gap-3">
@@ -5199,11 +5414,14 @@
                   <h5 class="text-sm font-bold text-slate-900 leading-snug line-clamp-2">${escapeHtml(r.title)}</h5>
                   ${missing.length === 0
                     ? `<p class="text-[11px] text-emerald-700 font-medium truncate">Đủ 100% nguyên liệu trong tủ</p>`
-                    : `<p class="text-[11px] text-amber-800 truncate"><strong>Cần thêm:</strong> ${missing.map(x => (INGREDIENTS[x.ingId] && INGREDIENTS[x.ingId].name) || x.ingId).join(', ')}</p>`}
+                    : `<p class="text-[11px] text-amber-800 truncate"><strong>Cần thêm:</strong> ${missNames.join(', ')}</p>`}
+                  <p class="text-[11px] font-medium text-slate-500 tabular-nums">C${r.carb}g • P${r.protein}g • F${r.fat}g${giPart}</p>
                 </div>
               </div>
               <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                ${miss1 ? `<button type="button" data-push-grocery="${escapeHtml(miss1Name)}" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-[11px] font-bold transition">+ Vào Đi chợ</button>` : `<span class="text-[11px] text-slate-400 tabular-nums">C${r.carb} • P${r.protein} • F${r.fat}</span>`}
+                ${missing.length > 0
+                  ? `<button type="button" data-push-grocery="${escapeHtml(pushPayload)}" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-[11px] font-bold transition">${missing.length === 1 ? '+ Vào Đi chợ' : `+ Thêm ${missing.length} món đi chợ`}</button>`
+                  : `<span class="text-[11px] font-semibold text-emerald-700">✓ Sẵn sàng nấu</span>`}
                 <button type="button" data-db-recipe="${r.id}" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Xem cách nấu</button>
               </div>
             </div>
@@ -5333,13 +5551,18 @@
           saveState(); renderDatabase();
         }));
         wrap.querySelectorAll('[data-push-grocery]').forEach(btn => btn.addEventListener('click', () => {
-          const itemName = btn.dataset.pushGrocery;
+          const names = (btn.dataset.pushGrocery || '').split('||').map(s => s.trim()).filter(Boolean);
+          if (!names.length) return;
           if (!Array.isArray(state.customGroceryItems)) state.customGroceryItems = [];
-          if (!state.customGroceryItems.some(x => x.name === itemName && !x.done)) {
-            state.customGroceryItems.push({ id: `cg_${Date.now()}`, name: itemName, price: 0, done: false });
-            saveState();
-          }
-          showToast(`Đã thêm "${itemName}" vào Tab Đi chợ!`);
+          let added = 0;
+          names.forEach((itemName, idx) => {
+            if (!state.customGroceryItems.some(x => x.name === itemName && !x.done)) {
+              state.customGroceryItems.push({ id: `cg_${Date.now()}_${idx}`, name: itemName, price: 0, done: false });
+              added++;
+            }
+          });
+          if (added > 0) saveState();
+          showToast(names.length === 1 ? `Đã thêm "${names[0]}" vào Tab Đi chợ!` : `Đã thêm ${names.length} nguyên liệu thiếu vào Tab Đi chợ!`);
         }));
         const dietCb = document.getElementById('toggleFridgeDiet');
         if (dietCb) dietCb.addEventListener('change', e => { state.fridgeRespectDiet = e.target.checked; saveState(); renderDatabase(); });
@@ -6975,7 +7198,201 @@
       window.addEventListener('resize', closeGlossaryPopover, { passive: true });
     }
 
-    document.addEventListener('DOMContentLoaded', () => { setupGlossaryAndKpiExplainers(); init(); });
+
+    // =========================================================================
+    // V32: iOS SWIPE-TO-DISMISS SHEETS, SCROLL-TO-TOP & QUICK-JUMP ERGONOMICS
+    // =========================================================================
+    function setupV32IosGesturesAndScroll() {
+      const INTERACTIVE_SEL = 'button, a, input, select, textarea, label, [data-jump-sec]';
+
+      function attachSwipeToDismiss(overlayId, scrollElSelector, closeTriggerId) {
+        const overlay = document.getElementById(overlayId);
+        if (!overlay) return;
+        const panel = overlay.querySelector('[data-sheet-panel]') || overlay.firstElementChild;
+        if (!panel) return;
+        const scrollEl = scrollElSelector ? (scrollElSelector === 'self' ? panel : overlay.querySelector(scrollElSelector)) : null;
+
+        let startY = 0, startX = 0, startT = 0, curDy = 0, dragging = false, allowDrag = false;
+
+        panel.addEventListener('touchstart', (e) => {
+          if (!e.touches || e.touches.length !== 1) return;
+          const target = e.target;
+          const inDragZone = !!(target && target.closest && target.closest('[data-sheet-drag-zone]'));
+          const onInteractive = !!(target && target.closest && target.closest(INTERACTIVE_SEL));
+          if (onInteractive) { allowDrag = false; return; }
+          const atTop = !scrollEl || scrollEl.scrollTop <= 1;
+          allowDrag = inDragZone || atTop;
+          if (!allowDrag) return;
+          startY = e.touches[0].clientY;
+          startX = e.touches[0].clientX;
+          startT = Date.now();
+          curDy = 0;
+          dragging = false;
+        }, { passive: true });
+
+        panel.addEventListener('touchmove', (e) => {
+          if (!allowDrag || !e.touches || e.touches.length !== 1) return;
+          const dy = e.touches[0].clientY - startY;
+          const dx = e.touches[0].clientX - startX;
+          if (!dragging) {
+            if (dy > 8 && dy > Math.abs(dx) * 1.15) {
+              const atTop = !scrollEl || scrollEl.scrollTop <= 1;
+              const inDragZone = !!(e.target && e.target.closest && e.target.closest('[data-sheet-drag-zone]'));
+              if (inDragZone || atTop) {
+                dragging = true;
+                panel.classList.remove('v32-sheet-snap');
+                panel.classList.add('v32-sheet-dragging');
+              } else {
+                allowDrag = false;
+                return;
+              }
+            } else if (dy < -8 || Math.abs(dx) > 16) {
+              allowDrag = false;
+              return;
+            } else {
+              return;
+            }
+          }
+          if (dragging && dy >= 0) {
+            if (e.cancelable) e.preventDefault();
+            curDy = dy;
+            panel.style.transform = `translateY(${dy}px)`;
+            const alpha = Math.max(0.12, 1 - dy / 380);
+            overlay.style.backgroundColor = `rgba(15, 23, 42, ${(0.5 * alpha).toFixed(3)})`;
+          }
+        }, { passive: false });
+
+        const finishDrag = () => {
+          if (!dragging) { allowDrag = false; return; }
+          const dt = Math.max(1, Date.now() - startT);
+          const velocity = curDy / dt;
+          panel.classList.remove('v32-sheet-dragging');
+          panel.classList.add('v32-sheet-snap');
+          if (curDy > 95 || velocity > 0.5) {
+            panel.style.transform = 'translateY(105%)';
+            overlay.style.backgroundColor = '';
+            setTimeout(() => {
+              panel.classList.remove('v32-sheet-snap');
+              panel.style.transform = '';
+              const closeBtn = document.getElementById(closeTriggerId);
+              if (closeBtn) closeBtn.click();
+              else { overlay.classList.add('hidden'); if (typeof syncBodyScrollLock === 'function') syncBodyScrollLock(); }
+            }, 190);
+          } else {
+            panel.style.transform = 'translateY(0)';
+            overlay.style.backgroundColor = '';
+            setTimeout(() => {
+              panel.classList.remove('v32-sheet-snap');
+              panel.style.transform = '';
+            }, 260);
+          }
+          dragging = false;
+          allowDrag = false;
+          curDy = 0;
+        };
+
+        panel.addEventListener('touchend', finishDrag, { passive: true });
+        panel.addEventListener('touchcancel', finishDrag, { passive: true });
+      }
+
+      // Attach to all 5 iOS Bottom Sheets
+      attachSwipeToDismiss('recipeModal', '#modalBody', 'btnCloseModal');
+      attachSwipeToDismiss('obDietDetailSheet', '#obDetailBody', 'btnCloseObDetail');
+      attachSwipeToDismiss('fridgePickerSheet', '#fridgeSheetGrid', 'btnCloseFridgePicker');
+      attachSwipeToDismiss('kpiExplainSheet', 'self', 'btnCloseKpiExplain');
+      attachSwipeToDismiss('mobileMoreSheet', null, 'btnCloseMoreSheet');
+
+      // Main page Scroll-to-Top FAB + 2px Emerald Progress Hairline
+      const mainFab = document.getElementById('btnScrollTopMain');
+      const mainProg = document.getElementById('mainScrollProgress');
+      let mainRaf = false;
+      const updateMainScroll = () => {
+        mainRaf = false;
+        const y = window.scrollY || document.documentElement.scrollTop || 0;
+        if (mainFab) mainFab.classList.toggle('visible', y > 320);
+        if (mainProg) {
+          const maxScroll = Math.max(1, (document.documentElement.scrollHeight || 0) - (window.innerHeight || 0));
+          const pct = Math.min(100, Math.max(0, (y / maxScroll) * 100));
+          mainProg.style.width = `${pct.toFixed(1)}%`;
+        }
+      };
+      window.addEventListener('scroll', () => {
+        if (!mainRaf) { mainRaf = true; requestAnimationFrame(updateMainScroll); }
+      }, { passive: true });
+      if (mainFab) mainFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+      // Tap non-interactive Main Header area to scroll to top (iOS convention)
+      const mainHeader = document.getElementById('mainHeader');
+      if (mainHeader) mainHeader.addEventListener('click', (e) => {
+        if (e.target && e.target.closest && e.target.closest('button, a, select, input, label')) return;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Recipe Modal: Compact Sticky Header + Progress Hairline + Scroll-to-Top FAB + Quick-Jump + Thumb Footer
+      const modalBody = document.getElementById('modalBody');
+      const recHeader = document.getElementById('recipeModalHeader');
+      const recProg = document.getElementById('recipeScrollProgress');
+      const recFab = document.getElementById('btnScrollTopRecipe');
+      if (modalBody) {
+        modalBody.addEventListener('scroll', () => {
+          const st = modalBody.scrollTop || 0;
+          if (recHeader) recHeader.classList.toggle('compact', st > 40);
+          if (recFab) recFab.classList.toggle('visible', st > 260);
+          if (recProg) {
+            const maxS = Math.max(1, modalBody.scrollHeight - modalBody.clientHeight);
+            recProg.style.width = `${Math.min(100, Math.max(0, (st / maxS) * 100)).toFixed(1)}%`;
+          }
+        }, { passive: true });
+      }
+      if (recFab && modalBody) recFab.addEventListener('click', () => modalBody.scrollTo({ top: 0, behavior: 'smooth' }));
+      const modalTitle = document.getElementById('modalTitle');
+      if (modalTitle && modalBody) modalTitle.addEventListener('click', () => modalBody.scrollTo({ top: 0, behavior: 'smooth' }));
+
+      // Quick-Jump Anchor Pills
+      const jumpBar = document.getElementById('recipeQuickJump');
+      if (jumpBar && modalBody) {
+        jumpBar.querySelectorAll('[data-jump-sec]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const secId = btn.dataset.jumpSec;
+            const target = document.getElementById(secId);
+            if (!target) return;
+            if (secId === 'recSecNutrients') {
+              const det = document.getElementById('rec26Details');
+              if (det) det.open = true;
+            }
+            jumpBar.querySelectorAll('[data-jump-sec]').forEach(b => b.classList.toggle('active', b === btn));
+            const topPos = Math.max(0, target.offsetTop - 12);
+            modalBody.scrollTo({ top: topPos, behavior: 'smooth' });
+          });
+        });
+      }
+
+      // Recipe Modal Thumb-Zone Footer Buttons
+      const btnCloseFooter = document.getElementById('btnCloseModalFooter');
+      if (btnCloseFooter) btnCloseFooter.addEventListener('click', () => {
+        const closeBtn = document.getElementById('btnCloseModal');
+        if (closeBtn) closeBtn.click();
+      });
+      const btnFooterCook = document.getElementById('btnFooterCookMode');
+      if (btnFooterCook) btnFooterCook.addEventListener('click', () => {
+        const cb = document.getElementById('toggleCookingMode');
+        if (cb) {
+          cb.checked = !cb.checked;
+          cb.dispatchEvent(new Event('change'));
+          showToast(cb.checked ? '👨‍🍳 Đã bật Chế độ Nấu bếp (Chữ to)' : 'Đã tắt Chế độ Nấu bếp');
+        }
+      });
+
+      // Onboarding Diet Detail Sheet Scroll-to-Top FAB
+      const obBody = document.getElementById('obDetailBody');
+      const obFab = document.getElementById('btnScrollTopObDetail');
+      if (obBody && obFab) {
+        obBody.addEventListener('scroll', () => obFab.classList.toggle('visible', (obBody.scrollTop || 0) > 240), { passive: true });
+        obFab.addEventListener('click', () => obBody.scrollTo({ top: 0, behavior: 'smooth' }));
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => { setupGlossaryAndKpiExplainers(); setupV32IosGesturesAndScroll(); init(); });
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});

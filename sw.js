@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nutriflow-v30-4';
+const CACHE_NAME = 'nutriflow-v32-2';
 const CORE_ASSETS = [
   './',
   './index.html',
