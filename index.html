@@ -6,7 +6,7 @@
   <title>NutriFlow — Bếp Việt Dinh Dưỡng &amp; Thực đơn 14 Ngày</title>
   <meta id="metaThemeColor" name="theme-color" content="#F3EFE7" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="NutriFlow" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
@@ -14,9 +14,6 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="apple-touch-icon" sizes="167x167" href="./apple-touch-icon-167.png" />
   <link rel="apple-touch-icon" sizes="152x152" href="./apple-touch-icon-152.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./assets/app.css" />
 </head>
 <body class="min-h-screen flex flex-col">
@@ -87,10 +84,10 @@
           <span class="text-slate-300">|</span>
           <span id="headerActiveDiet" class="font-semibold text-slate-800">Eat Clean</span>
         </div>
-        <button id="btnThemeToggle" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition" title="Bật / Tắt chế độ tối (Dark Mode)" aria-label="Đổi giao diện sáng/tối">
-          <svg id="themeIcon" class="w-4 h-4 shrink-0" aria-hidden="true"><use id="themeIconUse" href="#ico-moon"/></svg>
+        <button id="btnThemeToggle" type="button" class="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition" title="Bật / Tắt chế độ tối (Dark Mode)" aria-label="Đổi giao diện sáng/tối">
+          <svg id="themeIcon" class="w-[18px] h-[18px] shrink-0" aria-hidden="true"><use id="themeIconUse" href="#ico-moon"/></svg>
         </button>
-        <button id="btnAccountSheet" type="button" class="h-9 px-2.5 sm:px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition flex items-center gap-1.5 max-w-[140px] sm:max-w-[180px]" title="Hồ sơ thành viên &amp; Cài đặt">
+        <button id="btnAccountSheet" type="button" class="h-11 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition flex items-center gap-1.5 max-w-[140px] sm:max-w-[180px]" title="Hồ sơ thành viên &amp; Cài đặt">
           <svg class="w-4 h-4 text-brand-700 shrink-0" aria-hidden="true"><use href="#ico-user-circle"/></svg>
           <span id="headerProfileBadge" class="truncate">Cá nhân</span>
         </button>
@@ -136,8 +133,8 @@
   <main class="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 pt-4 sm:pt-6 pb-24 md:pb-8">
     <!-- TAB 1: CALCULATOR -->
     <section id="view-calculator" class="space-y-4 sm:space-y-5">
-      <!-- Sticky Live KPI Mini-Bar on Mobile (visible while scrolling form inputs) -->
-      <div id="calcStickyKpiBar" class="md:hidden sticky top-[52px] z-20 -mx-1 px-3 py-2 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-sm grid grid-cols-4 gap-1.5 text-center">
+      <!-- Sticky Live KPI Mini-Bar on Mobile (visible once scrolled past KPI cards) -->
+      <div id="calcStickyKpiBar" class="md:hidden sticky top-[54px] z-20 -mx-1 px-3 py-2 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-sm grid grid-cols-4 gap-1.5 text-center transition-all duration-200 max-h-0 opacity-0 pointer-events-none !py-0 !border-0 overflow-hidden">
         <div class="min-w-0">
           <span class="block text-[10px] font-medium text-slate-400 leading-tight">BMR</span>
           <span id="calcMiniBmr" class="text-xs font-bold text-slate-900 tabular-nums">1.608</span>
@@ -156,13 +153,13 @@
         </div>
       </div>
 
-      <!-- Warm Kitchen Editorial Hero Banner -->
-      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+      <!-- Warm Kitchen Editorial Hero Banner (Desktop / Wide Screens) -->
+      <div class="hidden md:block bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
         <div class="grid grid-cols-1 md:grid-cols-12 items-center">
           <div class="md:col-span-7 p-4 sm:p-5 space-y-2">
             <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-100">🌿 Sổ tay Bếp Việt &amp; Dinh dưỡng Cá nhân hóa</span>
             <h2 class="text-base sm:text-xl font-bold text-slate-900 leading-snug">Ăn ngon chuẩn vị Việt, đủ 26 dưỡng chất &amp; đúng mục tiêu calo</h2>
-            <p class="text-xs text-slate-500 leading-relaxed">Tự tính <button type="button" class="glossary-term font-semibold text-slate-700" data-kpi-explain="bmr">BMR</button>/<button type="button" class="glossary-term font-semibold text-slate-700" data-kpi-explain="tdee">TDEE</button>, gợi ý 240 món kèm gia vị theo thìa Việt, danh sách đi chợ thông minh và tủ lạnh gợi ý món nấu ngay.</p>
+            <p class="text-xs text-slate-500 leading-relaxed">Tự tính <button type="button" class="glossary-term font-semibold text-slate-700" data-kpi-explain="bmr">BMR</button>/<button type="button" class="glossary-term font-semibold text-slate-700" data-kpi-explain="tdee">TDEE</button>, gợi ý 250 món kèm gia vị theo thìa Việt, danh sách đi chợ thông minh và tủ lạnh gợi ý món nấu ngay.</p>
             <div class="flex flex-wrap items-center gap-2 pt-1">
               <button type="button" id="btnHeroGoMeals" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition shadow-sm">Mở Thực đơn hôm nay →</button>
               <button type="button" id="btnHeroGoNutrients" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">Tra 26 dưỡng chất</button>
@@ -174,7 +171,7 @@
         </div>
       </div>
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div id="calcProfileFormCard" class="order-2 lg:order-1 lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div id="calcProfileFormCard" class="order-1 lg:order-1 lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
           <div class="flex items-center justify-between">
             <h2 class="text-base font-bold text-slate-900">Thông số cơ thể & bộ lọc</h2>
             <button type="button" data-glossary="mifflin" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700 hover:bg-brand-100 transition inline-flex items-center gap-1 cursor-pointer" title="Chạm để xem giải thích công thức"><span>Mifflin-St Jeor</span><span class="text-[10px] opacity-75">ⓘ</span></button>
@@ -256,7 +253,7 @@
           </div>
         </div>
 
-        <div class="order-1 lg:order-2 lg:col-span-7 space-y-4 sm:space-y-5">
+        <div class="order-2 lg:order-2 lg:col-span-7 space-y-4 sm:space-y-5">
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div role="button" tabindex="0" data-kpi-explain="bmr" aria-label="Giải thích chỉ số BMR" class="kpi-clickable bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
               <div class="flex items-center justify-between gap-1">
@@ -276,11 +273,11 @@
             </div>
             <div role="button" tabindex="0" data-kpi-explain="target" aria-label="Giải thích Calo mục tiêu" class="kpi-clickable kpi-target-card text-white rounded-2xl p-4">
               <div class="flex items-center justify-between gap-1">
-                <p class="text-xs font-medium text-brand-100"><span class="border-b border-dotted border-brand-200">Calo mục tiêu</span></p>
+                <p class="text-xs font-medium text-white/90"><span class="border-b border-dotted border-white/65">Calo mục tiêu</span></p>
                 <span class="kpi-info-dot bg-white/20 text-white" aria-hidden="true">i</span>
               </div>
               <p id="resTarget" class="text-xl font-bold mt-1">1.911</p>
-              <p id="resTargetNote" class="text-[11px] text-brand-100">kcal/ngày</p>
+              <p id="resTargetNote" class="text-[11px] text-white/85">kcal/ngày</p>
             </div>
             <div role="button" tabindex="0" data-kpi-explain="bmi" aria-label="Giải thích BMI và lượng nước" class="kpi-clickable bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
               <div class="flex items-center justify-between gap-1">
@@ -440,20 +437,20 @@
             <span id="iosStripDietPill" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200 truncate">Eat Clean</span>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" id="btnIosToggleControls" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">Đổi ngày / Lọc ▾</button>
+            <button type="button" id="btnIosToggleControls" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">Đổi ngày / Lọc ▾</button>
           </div>
         </div>
         <div class="flex items-center justify-between gap-2.5">
           <div class="flex-1 min-w-0 space-y-1">
-            <div class="flex items-center justify-between text-[11px] font-semibold">
-              <span class="text-slate-500">Calo đã ăn</span>
-              <span id="iosStripKcalText" class="text-brand-700 font-bold tabular-nums">0 / 1.911 kcal</span>
+            <div class="flex items-center justify-between gap-1 text-[11px] font-semibold">
+              <span id="iosStripKcalSub" class="text-slate-500 shrink-0">Calo đã ăn</span>
+              <span id="iosStripKcalText" class="text-brand-700 font-bold tabular-nums text-right truncate">0 / 1.911 kcal</span>
             </div>
             <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div id="iosStripKcalBar" class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width:0%"></div></div>
           </div>
           <div class="inline-flex items-center shrink-0 rounded-xl bg-sky-50 border border-sky-200 overflow-hidden">
-            <button type="button" id="btnIosWaterMinus" class="px-2 py-2 text-xs font-bold text-sky-800 hover:bg-sky-100 border-r border-sky-200 active:scale-95 transition" title="Giảm 250ml" aria-label="Giảm 250ml nước">−</button>
-            <button type="button" id="btnIosQuickWater" class="px-2.5 py-2 text-sky-800 text-xs font-bold active:scale-95 transition tabular-nums">💧 +250ml</button>
+            <button type="button" id="btnIosWaterMinus" class="w-10 h-11 flex items-center justify-center text-sm font-bold text-sky-800 hover:bg-sky-100 border-r border-sky-200 active:scale-95 transition" title="Giảm 250ml" aria-label="Giảm 250ml nước">−</button>
+            <button type="button" id="btnIosQuickWater" class="h-11 px-3 flex items-center text-sky-800 text-xs font-bold active:scale-95 transition tabular-nums">💧 +250ml</button>
           </div>
         </div>
       </div>
@@ -630,7 +627,7 @@
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span id="extraLogSummaryBadge" class="hidden sm:inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800">+0 kcal</span>
-              <button type="button" id="btnOpenExtraSheet" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition whitespace-nowrap">+ Ghi thêm</button>
+              <button type="button" id="btnOpenExtraSheet" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition whitespace-nowrap shadow-sm">+ Ghi thêm</button>
             </div>
           </div>
 
@@ -765,12 +762,12 @@
           <p id="progFormulaTdee" class="text-xl font-bold text-slate-900 mt-1">2.211</p>
           <p class="text-[11px] text-slate-400 mt-0.5">Mifflin-St Jeor (ước tính)</p>
         </div>
-        <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+        <div class="bg-emerald-50/70 dark:bg-[#15241D] border border-emerald-200 dark:border-emerald-700/40 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
           <div>
-            <p class="text-xs font-medium text-slate-300">Adaptive TDEE thực tế</p>
-            <p id="progAdaptiveTdee" class="text-xl font-bold text-emerald-400 mt-1">2.345 kcal</p>
+            <p class="text-xs font-medium text-emerald-800 dark:text-emerald-300">Adaptive TDEE thực tế</p>
+            <p id="progAdaptiveTdee" class="text-xl font-bold text-emerald-700 dark:text-emerald-400 mt-1">2.345 kcal</p>
           </div>
-          <button type="button" id="btnToggleAdaptive" class="mt-2 w-full py-1.5 px-2.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition">Áp dụng Adaptive TDEE</button>
+          <button type="button" id="btnToggleAdaptive" class="mt-2 w-full min-h-[38px] py-2 px-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition">Áp dụng mức này</button>
         </div>
       </div>
 
@@ -988,19 +985,19 @@
 
   <!-- Mobile Bottom Navigation Bar (V29 iOS 13 Pro Max 5-Tab Thumb-First) -->
   <nav id="mobileBottomNav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-1 pt-1.5 grid grid-cols-5 gap-0.5" aria-label="Điều hướng điện thoại">
-    <button type="button" data-mobile-tab="meals" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold text-brand-700">
+    <button type="button" data-mobile-tab="meals" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-semibold text-brand-700">
       <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg><span>Hôm nay</span>
     </button>
-    <button type="button" data-mobile-tab="grocery" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold text-slate-500">
+    <button type="button" data-mobile-tab="grocery" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-semibold text-slate-500">
       <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></svg><span>Đi chợ</span>
     </button>
-    <button type="button" data-mobile-tab="fridge" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-slate-500">
+    <button type="button" data-mobile-tab="fridge" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-bold text-slate-500">
       <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6Z"/><path d="M5 10h14"/><path d="M15 7v6"/></svg><span>Tủ lạnh</span>
     </button>
-    <button type="button" data-mobile-tab="progress" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold text-slate-500">
+    <button type="button" data-mobile-tab="progress" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-semibold text-slate-500">
       <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg><span>Tiến độ</span>
     </button>
-    <button type="button" id="btnMobileMore" data-mobile-tab="more" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold text-slate-500">
+    <button type="button" id="btnMobileMore" data-mobile-tab="more" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-[11px] font-semibold text-slate-500">
       <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg><span>Khám phá</span>
     </button>
   </nav>
@@ -1096,7 +1093,7 @@
         </button>
         <button type="button" data-sheet-tab="database_all" class="flex items-center gap-2.5 p-3.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-brand-50 text-left">
           <span class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-brand-700 shrink-0"><svg class="w-5 h-5 shrink-0" aria-hidden="true"><use href="#ico-database"/></svg></span>
-          <div class="min-w-0"><p class="text-xs font-bold text-slate-900 truncate">Kho món &amp; giá chợ</p><p class="text-[10px] text-slate-500 truncate">188 NL • 240 món</p></div>
+          <div class="min-w-0"><p class="text-xs font-bold text-slate-900 truncate">Kho món &amp; giá chợ</p><p class="text-[10px] text-slate-500 truncate">188 NL • 250 món</p></div>
         </button>
         <button type="button" id="btnMoreOpenAccount" class="flex items-center gap-2.5 p-3.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-brand-50 text-left">
           <span class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-brand-700 shrink-0"><svg class="w-5 h-5 shrink-0" aria-hidden="true"><use href="#ico-settings"/></svg></span>
@@ -1116,14 +1113,14 @@
             <div id="modalBadges" class="flex flex-wrap gap-1.5 mb-1.5"></div>
             <h3 id="modalTitle" class="text-base sm:text-lg font-bold text-slate-900 cursor-pointer" title="Chạm để cuộn lên đầu công thức">Tên món ăn</h3>
           </div>
-          <button type="button" id="btnCloseModal" class="p-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition shrink-0" aria-label="Đóng">
+          <button type="button" id="btnCloseModal" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition flex items-center justify-center shrink-0" aria-label="Đóng">
             <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#ico-x"/></svg>
           </button>
         </div>
-        <div id="recipeSegmentedTabs" class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl mt-2.5" role="tablist">
-          <button type="button" data-rec-tab="cook" role="tab" class="rec-seg-btn py-1.5 px-2 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm">🍳 Chuẩn bị &amp; Nấu</button>
-          <button type="button" data-rec-tab="nutrients" role="tab" class="rec-seg-btn py-1.5 px-2 rounded-lg text-xs font-semibold transition text-slate-600">🧬 26 Vi chất</button>
-          <button type="button" data-rec-tab="eval" role="tab" class="rec-seg-btn py-1.5 px-2 rounded-lg text-xs font-semibold transition text-slate-600">⚖️ Đánh giá &amp; Prep</button>
+        <div id="recipeSegmentedTabs" class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl mt-2" role="tablist">
+          <button type="button" data-rec-tab="cook" role="tab" class="rec-seg-btn py-2 px-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm whitespace-nowrap truncate">🍳 Nấu ăn</button>
+          <button type="button" data-rec-tab="nutrients" role="tab" class="rec-seg-btn py-2 px-1.5 rounded-lg text-xs font-semibold transition text-slate-600 whitespace-nowrap truncate">🧬 26 Chất</button>
+          <button type="button" data-rec-tab="eval" role="tab" class="rec-seg-btn py-2 px-1.5 rounded-lg text-xs font-semibold transition text-slate-600 whitespace-nowrap truncate">⚖️ Đánh giá</button>
         </div>
         <div id="recipeScrollProgress" class="v32-scroll-progress"></div>
       </div>
@@ -1131,9 +1128,9 @@
       <button type="button" id="btnScrollTopRecipe" class="v32-fab-top absolute right-4 bottom-20 z-20" aria-label="Lên đầu công thức" title="Lên đầu công thức">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
       </button>
-      <div class="px-4 py-2.5 border-t border-slate-200 bg-white/95 backdrop-blur flex items-center justify-between gap-2.5 shrink-0" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));">
-        <button type="button" id="btnFooterCookMode" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5 transition">👨‍🍳 <span>Chữ to khi nấu</span></button>
-        <button type="button" id="btnCloseModalFooter" class="flex-1 max-w-[160px] py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">Đóng</button>
+      <div class="px-4 py-2.5 border-t border-slate-200 bg-white/95 backdrop-blur grid grid-cols-2 gap-2.5 shrink-0" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));">
+        <button type="button" id="btnFooterCookMode" class="min-h-[42px] px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 transition">👨‍🍳 <span>Chữ to khi nấu</span></button>
+        <button type="button" id="btnCloseModalFooter" class="min-h-[42px] py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">Đóng</button>
       </div>
     </div>
   </div>
@@ -1284,7 +1281,7 @@
   <footer class="border-t border-slate-200 bg-white mt-10">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-500">
       <p><strong>Lưu ý y khoa:</strong> Dữ liệu dinh dưỡng, công thức 3 miền, mẹo giảm muối/dầu và dự toán giá chỉ mang tính tham khảo phổ thông, không thay thế tư vấn bác sĩ hoặc chuyên gia dinh dưỡng lâm sàng.</p>
-      <span class="shrink-0 text-slate-400">NutriFlow V35</span>
+      <span class="shrink-0 text-slate-400">NutriFlow V36</span>
     </div>
   </footer>
 
@@ -1310,7 +1307,7 @@
 
       <!-- Sticky Bottom Thumb-Zone CTA -->
       <div class="ob-footer-bg px-5 pt-3 bg-white/95 backdrop-blur border-t border-slate-200 shrink-0 space-y-2" style="padding-bottom: max(1rem, env(safe-area-inset-bottom));">
-        <div id="obLivePreviewBar" class="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-brand-50/80 border border-brand-200/80 text-brand-900">
+        <div id="obLivePreviewBar" class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs px-3 py-2 rounded-xl bg-brand-50/80 border border-brand-200/80 text-brand-900">
           <span class="font-semibold">Mục tiêu cá nhân:</span>
           <span id="obLivePreviewText" class="font-extrabold text-brand-700 tabular-nums">1.911 kcal • 2.4L nước</span>
         </div>

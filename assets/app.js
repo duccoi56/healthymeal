@@ -1,4 +1,4 @@
-﻿// NutriFlow V35 — Progressive Disclosure iPhone Pro Max UI & VDD/USDA Logic
+﻿// NutriFlow V36 — iPhone 13 Pro Max UI/UX & Balanced Nutrition Engine
 
 function iconSvg(name, cls = 'w-4 h-4') {
 
@@ -117,6 +117,9 @@ function iconSvg(name, cls = 'w-4 h-4') {
       if (Math.abs(plannedKcal - targetKcal) <= Math.max(120, targetKcal * 0.08)) pros.push(`Bám sát mục tiêu năng lượng (<strong>${plannedKcal.toLocaleString('vi-VN')} / ${targetKcal.toLocaleString('vi-VN')} kcal</strong>).`);
 
       const naLimit = diet.id === 'dash' ? 1500 : (diet.id === 'keto' ? 4000 : 2000);
+      if (diet.id === 'keto' && sodium < 2500) {
+        cons.push(`Keto cần <strong>2.500–3.500 mg Natri điện giải/ngày</strong> (thực đơn hiện đạt ${Math.round(sodium).toLocaleString('vi-VN')} mg) → chủ động nêm nhúm muối biển vào canh hoặc nước chanh để tránh mệt tuần đầu.`);
+      }
       if (sodium > naLimit) cons.push(`Natri vượt trần (<strong>${Math.round(sodium).toLocaleString('vi-VN')} / ${naLimit.toLocaleString('vi-VN')} mg</strong>) → nêm nhạt hơn, pha loãng nước chấm hoặc đổi 1 món quán sang tự nấu.`);
       else if (diet.id !== 'keto' && sodium >= naLimit * 0.85) cons.push(`Natri khá sát trần (<strong>${Math.round(sodium).toLocaleString('vi-VN')} mg</strong>) → hạn chế húp hết nước canh/nước dùng.`);
 
@@ -137,8 +140,13 @@ function iconSvg(name, cls = 'w-4 h-4') {
       if (overItems.length && !cons.some(c => c.includes('Natri') || c.includes('Đường'))) {
         cons.push(`Vượt trần ở: <strong>${overItems.slice(0, 2).map(x => `${x.n.name.split(' (')[0]} (${x.pct}%)`).join(', ')}</strong> → bấm "Đổi" 1 món để cân bằng lại.`);
       }
-      if (lowItems.length) {
-        cons.push(`Cần bù thêm vi chất: <strong>${lowItems.slice(0, 3).map(x => `${x.n.name.split(' (')[0]} (${x.pct}%)`).join(', ')}</strong> (xem gợi ý thực phẩm ở bảng Kiểm toán 26 chất bên dưới).`);
+      const lowFoodItems = lowItems.filter(x => x.n.id !== 'vitD');
+      if (lowFoodItems.length) {
+        cons.push(`Cần bù thêm vi chất: <strong>${lowFoodItems.slice(0, 3).map(x => `${x.n.name.split(' (')[0]} (${x.pct}%)`).join(', ')}</strong> (xem gợi ý thực phẩm ở bảng Kiểm toán 26 chất bên dưới).`);
+      }
+      const vitDItem = lowItems.find(x => x.n.id === 'vitD');
+      if (vitDItem) {
+        cons.push(`<strong>Vitamin D (${vitDItem.pct}% từ thức ăn):</strong> Nguồn thực phẩm chỉ cung cấp ~10–35%; hãy tắm nắng sáng 10–15 phút (9h–10h30) 3–4 buổi/tuần.`);
       }
       if (dayCostVnd > 140000) {
         const swapBudgetTip = diet.id === 'vegan'
@@ -295,7 +303,7 @@ function iconSvg(name, cls = 'w-4 h-4') {
       nutGroupFilter: 'all',
       inspectFoodId: 'egg',
       dbSearch: '',
-      schemaVersion: 35,
+      schemaVersion: 36,
       lastActiveDate: '',
       selectedDate: '',
       ifWindowStart: '11:30',
@@ -383,7 +391,7 @@ function iconSvg(name, cls = 'w-4 h-4') {
       if (typeof _groceryCache !== 'undefined') _groceryCache.clear();
     }
 
-    let dbVisibleLimit = 30;
+    let dbVisibleLimit = 20;
     let state = loadState();
     syncCustomPricesAndRecipes();
     let macroChart = null;
@@ -470,7 +478,7 @@ function iconSvg(name, cls = 'w-4 h-4') {
     }
 
     function saveState(immediateIdb = false) {
-      state.schemaVersion = 35;
+      state.schemaVersion = 36;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       if (window.NutriStorage && window.NutriStorage.saveToIndexedDB) {
         if (immediateIdb) {
@@ -765,6 +773,57 @@ function iconSvg(name, cls = 'w-4 h-4') {
     // 6. RECIPE MODAL (STEP-BY-STEP + LOW-SALT & LOW-OIL TIPS)
     // =========================================================================
 
+    function getDaySlotScales(dietId, dayKey) {
+      const slots = getMealSlotsForDiet(dietId);
+      const out = {};
+      if (!state.autoScalePortions) {
+        slots.forEach(s => { out[s.key] = 1.0; });
+        return out;
+      }
+      const m = calcMetrics();
+      const target = m.targetKcal;
+      const baseMap = {};
+      let baseSum = 0;
+      slots.forEach(s => {
+        const { recipe } = getSelectedRecipeFor(dietId, dayKey, s.key);
+        const k = recipe ? recipe.kcal : 0;
+        baseMap[s.key] = k;
+        baseSum += k;
+      });
+      if (baseSum <= 0) {
+        slots.forEach(s => { out[s.key] = 1.0; });
+        return out;
+      }
+
+      const shares = dietId === 'if-16-8'
+        ? { lunch: 0.43, snack: 0.14, dinner: 0.43 }
+        : { breakfast: 0.24, lunch: 0.33, snack: 0.13, dinner: 0.30 };
+      const maxMainScale = dietId === 'if-16-8' ? 1.65 : 1.45;
+
+      let snackScaledKcal = 0;
+      const snackBase = baseMap.snack || 0;
+      if (snackBase > 0 && shares.snack) {
+        const snackTarget = Math.min(target * shares.snack, 310);
+        const snackScale = +Math.max(0.55, Math.min(1.30, snackTarget / snackBase)).toFixed(2);
+        out.snack = snackScale;
+        snackScaledKcal = snackBase * snackScale;
+      } else if (baseMap.snack !== undefined) {
+        out.snack = 1.0;
+      }
+
+      const mainSlots = slots.filter(s => s.key !== 'snack');
+      const mainShareTotal = Math.max(0.01, mainSlots.reduce((s, sl) => s + (shares[sl.key] || 0.3), 0));
+      const remainingTarget = Math.max(400, target - snackScaledKcal);
+
+      mainSlots.forEach(s => {
+        const b = baseMap[s.key] || 0;
+        if (b <= 0) { out[s.key] = 1.0; return; }
+        const slotTarget = remainingTarget * ((shares[s.key] || 0.3) / mainShareTotal);
+        out[s.key] = +Math.max(0.70, Math.min(maxMainScale, slotTarget / b)).toFixed(2);
+      });
+      return out;
+    }
+
     function getDayPortionScale(dietId, dayKey) {
       if (!state.autoScalePortions) return 1.0;
       const m = calcMetrics();
@@ -963,19 +1022,27 @@ function iconSvg(name, cls = 'w-4 h-4') {
       const isLowFodmap = typeof state !== 'undefined' && state.selectedDietId === 'low-fodmap';
       const hasLeafyVeg = ingIds.some(id => ['broccoli','spinach','water_spinach','choy_sum','bok_choy','napa_cabbage','mustard_green','cabbage','rau_ngot','malabar_spinach','amaranth','jute_leaf','water_celery','asparagus','green_bean'].includes(id));
 
+      const hasEgg = ingIds.some(id => ['egg', 'egg_white', 'quail_egg'].includes(id));
       const isDrinkOrRawSnack = !hasMeatPoultry && !hasFishSeafood && (
         /cà phê|trà xanh|whey|nước dừa|sữa hạnh nhân|hạt macca|hạt hướng dương|hạt chia pha nước|bưởi da xanh|phô mai cheddar/.test(titleL)
       );
       const isSweetBowl = !hasMeatPoultry && !hasFishSeafood && !/tiêu chanh/.test(titleL) && (
-        /yến mạch|sữa chua|sinh tố|granola|chuối|táo|ổi|dâu|đu đủ|bơ sáp dầm|chè |pancake|xôi đậu xanh|bánh mì.*bơ đậu phộng/.test(titleL)
+        /yến mạch|sữa chua|sinh tố|granola|chuối|táo|ổi|dâu|đu đủ|bơ sáp dầm|chè |pancake|xôi đậu xanh|bánh mì.*bơ đậu phộng|tàu hũ|tàu phớ|tào phớ/.test(titleL)
       );
       const isSimpleBoiled = !hasFishSeafood && !/xào|chiên|áp chảo|nướng|cuốn|kho |rim |sốt |canh |cháo |súp /.test(titleL) && (
         (/luộc|hấp/.test(titleL) && /khoai lang|ngô nếp|trứng|edamame|đậu nành nhật|ức gà luộc/.test(titleL)) ||
         /đậu phụ non dầm/.test(titleL)
       );
-      const isSalad = /salad|gỏi|cuốn|trộn|nộm|bơ dầm tiêu chanh/.test(titleL);
-      const isSoup = /(?:^|[\s,(/+])(canh|cháo|súp|bún|phở|miến|hủ tiếu|mì quảng|cao lầu)(?:$|[\s,)/+])/.test(titleL) && !/xào|cuốn|trộn/.test(titleL);
-      const isBraised = /(?:^|[\s,(/+])(kho|rim|sốt|xíu mại|thịt bằm|cà ri|cary|om)(?:$|[\s,)/+])/.test(titleL);
+      const isWesternSavory = !isDrinkOrRawSnack && !isSweetBowl && !isSimpleBoiled && (
+        /mì ống|pasta|spaghetti/.test(titleL) ||
+        (!/cơm |bún |phở |miến |cháo |canh |súp |kho |rim |xào nấm|xào giá/.test(titleL) && (
+          /bánh mì|trứng ốp|trứng bác|trứng cuộn|trứng hấp|trứng cút|toast|ba chỉ áp chảo/.test(titleL) ||
+          (hasEgg && !hasMeatPoultry && !hasFishSeafood)
+        ))
+      );
+      const isSalad = !isWesternSavory && /salad|gỏi|cuốn|trộn|nộm|bơ dầm tiêu chanh|bơ sáp.*dầm/.test(titleL);
+      const isSoup = !isWesternSavory && /(?:^|[\s,(/+])(canh|cháo|súp|bún|phở|miến|hủ tiếu|mì quảng|cao lầu)(?:$|[\s,)/+])/.test(titleL) && !/xào|cuốn|trộn/.test(titleL);
+      const isBraised = !isWesternSavory && /(?:^|[\s,(/+])(kho|rim|sốt|xíu mại|thịt bằm|cà ri|cary|om)(?:$|[\s,)/+])/.test(titleL);
 
       const fishSauceLabel = isVegan ? 'Nước tương lên men tự nhiên (Tamari/Shoyu)' : 'Nước mắm nhĩ ngon (ít muối)';
       const oysterLabel = isVegan ? 'Dầu hào nấm hương chay' : 'Dầu hào ít muối';
@@ -1026,8 +1093,40 @@ function iconSvg(name, cls = 'w-4 h-4') {
         marinateStep = 'Nêm nhẹ tối giản: Món luộc/hấp không cần ướp gia vị cầu kỳ — chỉ thêm 1 nhúm nhỏ muối vào nồi nước luộc để giữ vị ngọt tự nhiên.';
         finishStep = 'Hoàn thiện: Vớt ra để ráo, bày đĩa gọn gàng và chấm nhẹ với muối tiêu chanh/muối mè thay vì chấm đẫm sốt béo.';
         heatNote = /dầm/.test(titleL) ? 'Không cần lửa • Trộn nguội 3 phút' : 'Luộc / Hấp chín tới 5–12 phút';
+      } else if (isWesternSavory) {
+        const isPasta = /mì ống|pasta|spaghetti/.test(titleL);
+        marinade = isPasta
+          ? [
+              { name: 'Lá thơm Ý khô (Oregano hoặc Húng quế)', qty: formatSpoonQty(0.5, mult, 'thìa cà phê') },
+              { name: 'Tiêu đen xay thơm', qty: formatSpoonQty(0.5, mult, 'thìa cà phê') },
+              { name: isLowFodmap ? 'Nhúm muối biển tinh (Low-FODMAP: bỏ tỏi tươi)' : 'Tỏi băm phi nhẹ với cà chua tươi', qty: isLowFodmap ? '1 nhúm nhỏ' : `${Math.max(1, Math.round(mult))} tép` }
+            ]
+          : [
+              { name: 'Tiêu đen xay thơm rắc mặt trứng/thịt', qty: formatSpoonQty(0.25, mult, 'thìa cà phê') },
+              { name: 'Nhúm muối biển tinh (hoặc bỏ qua nếu có phô mai/mẹ giảm muối)', qty: '1 nhúm nhỏ' },
+              { name: 'Rau mùi tây / hành lá cắt nhỏ tạo thơm', qty: formatSpoonQty(1, mult, 'nhánh nhỏ') }
+            ];
+        finishing = isPasta
+          ? [
+              { name: 'Vỏ chanh bào hoặc ớt bột khô nhẹ (tùy thích)', qty: '1 nhúm nhỏ' },
+              { name: 'Không rưới thêm phô mai bột mặn nếu đang kiểm soát Natri', qty: 'Ăn nóng' }
+            ]
+          : [
+              { name: 'Chanh tươi / cà chua bi ăn kèm tăng hấp thu Vitamin C & Sắt', qty: 'Ăn kèm tươi' },
+              { name: 'Không thêm mayonnaise hoặc nước tương mặn lên trứng', qty: '0g sốt béo' }
+            ];
+        prepStep = isPasta
+          ? 'Sơ chế & Nấu sốt tươi: Cắt hạt lựu cà chua tươi nấu sốt thay cho sốt đóng lọ; đun nước sôi trước khi luộc mì.'
+          : 'Sơ chế nhanh: Làm nóng chảo chống dính với lượng dầu ô liu/bơ vừa đủ; thấm khô nguyên liệu trước khi áp chảo.';
+        marinateStep = isPasta
+          ? 'Nêm thảo mộc tự nhiên: Xào nhanh thịt cùng cà chua tươi, tiêu đen và lá oregano 4 phút; giữ vị thanh nhẹ ít muối.'
+          : 'Nêm tối giản kiểu Âu: Chỉ rắc chút tiêu đen và muối biển nhẹ trực tiếp khi áp chảo.';
+        finishStep = isPasta
+          ? 'Trộn nóng & Dùng ngay: Trộn mì vừa chín (al dente) với sốt 1 phút cho quyện đều.'
+          : 'Dùng nóng giòn: Dùng ngay khi bánh giòn, trứng chín lòng đào/tới độ để giữ trọn hương vị và chất dinh dưỡng.';
+        heatNote = isPasta ? 'Luộc mì 9p • Đun sốt lửa vừa' : 'Chảo chống dính lửa vừa 3–6 phút';
       } else if (isSalad) {
-        marinade = /bơ dầm tiêu chanh/.test(titleL)
+        marinade = /bơ dầm tiêu chanh|bơ sáp.*dầm/.test(titleL)
           ? [
               { name: 'Nước cốt chanh tươi (chống thâm bơ & dậy vị)', qty: formatSpoonQty(0.5, mult, 'thìa canh') },
               { name: 'Tiêu đen xay thô', qty: formatSpoonQty(0.25, mult, 'thìa cà phê') },
@@ -1039,7 +1138,7 @@ function iconSvg(name, cls = 'w-4 h-4') {
               { name: 'Dầu ô liu Extra Virgin hoặc dầu mè thơm', qty: formatSpoonQty(1, mult, 'thìa cà phê') },
               { name: isLowFodmap ? 'Gừng băm nhuyễn + ớt sừng bỏ hạt (Low-FODMAP: không dùng tỏi tươi)' : 'Tỏi băm nhuyễn + ớt sừng bỏ hạt thái nhỏ', qty: isLowFodmap ? `${formatSpoonQty(0.5, mult, 'thìa cà phê')} gừng + 1/2 quả ớt` : `${Math.max(1, Math.round(mult))} tép tỏi + 1/2 quả ớt` }
             ];
-        finishing = /bơ dầm tiêu chanh/.test(titleL)
+        finishing = /bơ dầm tiêu chanh|bơ sáp.*dầm/.test(titleL)
           ? [
               { name: 'Hạt chia hoặc mè rang rắc mặt (tùy chọn)', qty: formatSpoonQty(0.5, mult, 'thìa cà phê') }
             ]
@@ -1113,11 +1212,23 @@ function iconSvg(name, cls = 'w-4 h-4') {
         { stage: `${3 + coreSteps.length}. Hoàn thiện`, text: finishStep }
       ];
 
-      const dietSwaps = [
-        { diet: 'DASH / Ít muối', tip: 'Cắt 1/2 lượng nước mắm/dầu hào, tăng gấp đôi gừng, tỏi, tiêu đen và vắt thêm 1/2 quả chanh khi tắt bếp để vẫn đậm vị.' },
-        { diet: 'Keto / Low-GI', tip: 'Bỏ hoàn toàn đường/mật ong/dầu hào ngọt; chỉ dùng nước mắm nguyên chất (0g carb) hoặc nước tương Tamari không đường.' },
-        { diet: 'Low-FODMAP (Dạ dày nhạy cảm)', tip: 'Thay củ hành tím/tỏi băm bằng phần lá xanh của hành lá và dầu phi tỏi lọc bỏ xác để tránh đầy hơi.' }
-      ];
+      const dietSwaps = (isDrinkOrRawSnack || isSweetBowl)
+        ? [
+            { diet: 'DASH / Ít muối', tip: 'Không rắc muối lên trái cây hay đồ ngọt thanh; giữ vị tự nhiên của nguyên liệu tươi.' },
+            { diet: 'Keto / Low-GI', tip: 'Không thêm đường cát, siro hoặc sữa đặc; ưu tiên hạt rang mộc và trái cây ít ngọt.' },
+            { diet: 'Low-FODMAP (Dạ dày nhạy cảm)', tip: 'Ưu tiên cam, ổi, dâu tây, yến mạch, hạt bí; giảm khẩu phần sữa đậu nành hoặc xoài chín nếu dễ đầy hơi.' }
+          ]
+        : (isWesternSavory
+          ? [
+              { diet: 'DASH / Ít muối', tip: 'Bỏ hẳn nhúm muối biển và hạn chế phô mai mặn; dùng tiêu đen xay, oregano hoặc vắt chanh tươi tạo vị.' },
+              { diet: 'Keto / Low-GI', tip: 'Giữ trứng và dầu ô liu/bơ làm trọng tâm; có thể thay bánh mì bằng 1/2 quả bơ chín để giữ Net Carb thấp.' },
+              { diet: 'Low-FODMAP (Dạ dày nhạy cảm)', tip: 'Không dùng hành tây/tỏi tươi khi áp chảo trứng; nếu nhạy cảm gluten hãy đổi bánh mì sang khoai tây luộc.' }
+            ]
+          : [
+              { diet: 'DASH / Ít muối', tip: 'Cắt 1/2 lượng nước mắm/dầu hào, tăng gấp đôi gừng, tiêu đen và vắt thêm 1/2 quả chanh khi tắt bếp để vẫn đậm vị.' },
+              { diet: 'Keto / Low-GI', tip: 'Bỏ hoàn toàn đường/mật ong/dầu hào ngọt; chỉ dùng nước mắm nguyên chất (0g carb) hoặc nước tương Tamari không đường.' },
+              { diet: 'Low-FODMAP (Dạ dày nhạy cảm)', tip: 'Thay củ hành tím/tỏi băm bằng phần lá xanh của hành lá và dầu phi tỏi lọc bỏ xác để tránh đầy hơi.' }
+            ]);
 
       return { marinade, finishing, fullSteps, heatNote, dietSwaps };
     }
@@ -1166,12 +1277,10 @@ function iconSvg(name, cls = 'w-4 h-4') {
 
       const isOut = r.sourceType === 'dining_out';
       document.getElementById('modalBadges').innerHTML = `
-        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${isOut ? 'bg-indigo-50 text-indigo-700' : 'bg-emerald-50 text-emerald-700'}">${isOut ? '🍜 Hàng quán' : `🏠 Tự nấu • ${r.prepMins} phút`}</span>
-        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Miền: ${r.region}</span>
-        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800">${formatVnd(r.costVnd)}</span>
-        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700">${r.kcal} kcal</span>
-        ${r.giEstimate > 0 ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${r.giEstimate <= 55 ? 'bg-emerald-50 text-emerald-700' : 'bg-orange-50 text-orange-700'}">GI ~${r.giEstimate}</span>` : ''}
-        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${r.fodmapLevel === 'low' ? 'bg-teal-50 text-teal-700' : r.fodmapLevel === 'moderate' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700'}">FODMAP: ${r.fodmapLevel === 'low' ? 'Thấp' : r.fodmapLevel === 'moderate' ? 'Vừa' : 'Cao'}</span>
+        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${isOut ? 'bg-indigo-50 text-indigo-700' : 'bg-emerald-50 text-emerald-700'}">${isOut ? '🍜 Hàng quán' : `🏠 ${r.prepMins}p`} • ${r.region}</span>
+        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700">${r.kcal} kcal • ${formatVnd(r.costVnd)}</span>
+        ${r.giEstimate > 0 ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${r.giEstimate <= 55 ? 'bg-emerald-50 text-emerald-700' : 'bg-orange-50 text-orange-700'}">GI ${r.giEstimate}</span>` : ''}
+        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${r.fodmapLevel === 'low' ? 'bg-teal-50 text-teal-700' : r.fodmapLevel === 'moderate' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700'}">FODMAP ${r.fodmapLevel === 'low' ? 'Thấp' : r.fodmapLevel === 'moderate' ? 'Vừa' : 'Cao'}</span>
       `;
       document.getElementById('modalTitle').textContent = r.title;
 
@@ -1180,16 +1289,48 @@ function iconSvg(name, cls = 'w-4 h-4') {
       const dishEval = analyzeDishProsCons(r, getDiet(state.selectedDietId));
       const tips = getDishPrepAndVitaminTips(r);
       const activeTab = _recipeModalSession.activeTab || 'cook';
+      const activeDietId = state.selectedDietId;
+      const userAlg = (state.profile && state.profile.allergens) || [];
+      const isSwapSafe = (altId) => {
+        const o = INGREDIENTS[altId];
+        if (!o) return false;
+        if (userAlg.length && o.allergens.some(a => userAlg.includes(a))) return false;
+        const isMeat = /^(chicken|duck|pork|beef|gio_|cha_lua|bacon|ham|ribs|liver)/.test(altId);
+        const isSea = o.allergens.includes('seafood');
+        const isEggDairy = o.allergens.includes('egg') || o.allergens.includes('dairy');
+        if (activeDietId === 'vegan' && (isMeat || isSea || isEggDairy)) return false;
+        if (activeDietId === 'lacto-ovo' && (isMeat || isSea)) return false;
+        if (activeDietId === 'pescatarian' && isMeat) return false;
+        if (activeDietId === 'keto' && (o.per100g.carb - o.per100g.fiber) > 10) return false;
+        return true;
+      };
+      const visibleItems = r.items.filter(({ ingId }) => ingId !== 'seasoning_std');
+      const origVisibleItems = origR.items.filter(x => x.ingId !== 'seasoning_std');
+      let hasAnySwapBtn = false;
+      const ingRowsHtml = visibleItems.map(({ ingId, grams }, idx) => {
+        const ingObj = INGREDIENTS[ingId];
+        const origItem = origVisibleItems[idx];
+        const origId = origItem ? origItem.ingId : ingId;
+        const altList = (SMART_SWAP_OPTIONS[origId] || []).filter(isSwapSafe);
+        const nextAlt = altList.length ? (ingId === origId ? altList[0] : (altList[(altList.indexOf(ingId) + 1) % (altList.length + 1)] || origId)) : null;
+        if (nextAlt && INGREDIENTS[nextAlt]) hasAnySwapBtn = true;
+        const swapBtn = nextAlt && INGREDIENTS[nextAlt]
+          ? `<button type="button" data-live-swap-from="${origId}" data-live-swap-to="${nextAlt}" class="ml-1 min-h-[28px] text-[11px] font-semibold px-2 py-0.5 rounded-md bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 transition" title="Đổi nhanh sang nguyên liệu tương đương &amp; tính lại calo/giá">🔄 ${nextAlt === origId ? 'Hoàn tác' : INGREDIENTS[nextAlt].name.split(' (')[0]}</button>`
+          : '';
+        const chkKey = `main_${idx}`;
+        const chkOn = !!_recipeModalSession.checkedIngs[chkKey];
+        return `<li class="flex items-center justify-between gap-2 text-xs sm:text-sm py-2 border-b border-slate-100"><div class="flex flex-wrap items-center gap-1 min-w-0"><label class="flex items-center gap-2 cursor-pointer select-none"><input type="checkbox" data-cook-ing-key="${chkKey}" ${chkOn ? 'checked' : ''} class="cook-check w-4 h-4 rounded border-slate-300 text-brand-600" /><span class="${chkOn ? 'line-through text-slate-400' : 'text-slate-800'} font-medium">${ingObj.name}</span></label>${swapBtn}</div><span class="text-slate-600 tabular-nums shrink-0">${formatGramsAndVn(ingObj, grams)}</span></li>`;
+      }).join('');
 
       bodyEl.innerHTML = `
-        <!-- TAB 1: PREPARE & COOK (Default Landing View — Zero Scroll to Start Cooking) -->
+        <!-- TAB 1: PREPARE & COOK (Default Landing View — Steps Right After Main Ingredients) -->
         <div data-rec-panel="cook" class="${activeTab === 'cook' ? '' : 'hidden'} space-y-4">
           <div class="sticky top-[-20px] z-10 -mx-5 -mt-5 px-5 py-2.5 bg-white/95 dark:bg-[#151C18]/95 backdrop-blur-md border-b border-slate-200/80 space-y-2">
             ${!isOut ? `
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span class="font-bold text-brand-800">👥 Khẩu phần &amp; gia vị:</span>
-                <div class="flex items-center gap-1">
-                  ${[1, 2, 4].map(sv => `<button type="button" data-modal-servings="${sv}" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${servingsMult === sv ? 'bg-brand-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-brand-50'}">${sv} người</button>`).join('')}
+                <span class="font-bold text-brand-800">👥 Khẩu phần:</span>
+                <div class="flex items-center gap-1.5">
+                  ${[1, 2, 4].map(sv => `<button type="button" data-modal-servings="${sv}" class="min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold transition ${servingsMult === sv ? 'bg-brand-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-brand-50'}">${sv} người</button>`).join('')}
                 </div>
               </div>
             ` : ''}
@@ -1200,33 +1341,36 @@ function iconSvg(name, cls = 'w-4 h-4') {
               </label>
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-slate-500 font-semibold">⏱ Hẹn giờ:</span>
-                <button type="button" data-timer-min="3" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold">3p</button>
-                <button type="button" data-timer-min="5" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold">5p</button>
-                <button type="button" data-timer-min="10" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold">10p</button>
-                <button type="button" data-timer-min="15" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold">15p</button>
-                <span id="kitchenTimerDisplay" class="font-mono font-bold text-brand-700 px-2 py-0.5 rounded-lg bg-brand-50 ${_recipeModalSession.timerRemSec > 0 ? '' : 'hidden'}">${_recipeModalSession.timerRemSec > 0 ? formatKitchenTimer(_recipeModalSession.timerRemSec) : '00:00'}</span>
-                <button type="button" id="btnStopTimer" class="${_recipeModalSession.timerRemSec > 0 ? '' : 'hidden'} text-rose-600 font-bold px-1.5">Dừng</button>
+                <button type="button" data-timer-min="3" class="min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">3p</button>
+                <button type="button" data-timer-min="5" class="min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">5p</button>
+                <button type="button" data-timer-min="10" class="min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">10p</button>
+                <button type="button" data-timer-min="15" class="min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">15p</button>
+                <span id="kitchenTimerDisplay" class="font-mono font-bold text-brand-700 px-2.5 py-1 rounded-lg bg-brand-50 ${_recipeModalSession.timerRemSec > 0 ? '' : 'hidden'}">${_recipeModalSession.timerRemSec > 0 ? formatKitchenTimer(_recipeModalSession.timerRemSec) : '00:00'}</span>
+                <button type="button" id="btnStopTimer" class="${_recipeModalSession.timerRemSec > 0 ? '' : 'hidden'} text-rose-600 font-bold px-2 py-1">Dừng</button>
               </div>
             </div>
           </div>
 
           <div id="recSecIngredients">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Nguyên liệu chính (chạm 🔄 để đổi nguyên liệu tương đương)</h4>
-            <ul class="space-y-1.5">
-              ${r.items.filter(({ ingId }) => ingId !== 'seasoning_std').map(({ ingId, grams }, idx) => {
-                const ingObj = INGREDIENTS[ingId];
-                const origItem = origR.items.filter(x => x.ingId !== 'seasoning_std')[idx];
-                const origId = origItem ? origItem.ingId : ingId;
-                const altList = SMART_SWAP_OPTIONS[origId] || [];
-                const nextAlt = altList.length ? (ingId === origId ? altList[0] : (altList[(altList.indexOf(ingId) + 1) % (altList.length + 1)] || origId)) : null;
-                const swapBtn = nextAlt && INGREDIENTS[nextAlt]
-                  ? `<button type="button" data-live-swap-from="${origId}" data-live-swap-to="${nextAlt}" class="ml-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 transition" title="Đổi nhanh sang nguyên liệu tương đương &amp; tính lại calo/giá">🔄 ${nextAlt === origId ? 'Hoàn tác' : INGREDIENTS[nextAlt].name.split(' (')[0]}</button>`
-                  : '';
-                const chkKey = `main_${idx}`;
-                const chkOn = !!_recipeModalSession.checkedIngs[chkKey];
-                return `<li class="flex items-center justify-between gap-2 text-xs sm:text-sm py-1.5 border-b border-slate-100"><div class="flex flex-wrap items-center gap-1 min-w-0"><label class="flex items-center gap-2 cursor-pointer select-none"><input type="checkbox" data-cook-ing-key="${chkKey}" ${chkOn ? 'checked' : ''} class="cook-check w-4 h-4 rounded border-slate-300 text-brand-600" /><span class="${chkOn ? 'line-through text-slate-400' : 'text-slate-800'} font-medium">${ingObj.name}</span></label>${swapBtn}</div><span class="text-slate-600 tabular-nums shrink-0">${formatGramsAndVn(ingObj, grams)}</span></li>`;
-              }).join('')}
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">${hasAnySwapBtn ? 'Nguyên liệu chính (chạm 🔄 để đổi nhanh)' : 'Nguyên liệu chính'}</h4>
+            <ul class="space-y-0.5">
+              ${ingRowsHtml}
             </ul>
+          </div>
+
+          <div id="recSecSteps">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">${isOut ? 'Hướng dẫn gọi món &amp; ăn chuẩn tại quán' : 'Quy trình nấu từng bước (chạm bước đã xong)'}</h4>
+            <ol class="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              ${cul ? cul.fullSteps.map((st, sIdx) => {
+                const minMatch = st.text.match(/(\d+)\s*(?:–|-)?\s*(?:\d+\s*)?phút/i);
+                const timerBtn = minMatch ? `<button type="button" data-timer-min="${minMatch[1]}" class="ml-1.5 inline-flex items-center px-2 py-1 rounded bg-brand-50 border border-brand-200 text-brand-700 text-[11px] font-bold hover:bg-brand-100">⏱ ${minMatch[1]}p</button>` : '';
+                const done = !!_recipeModalSession.checkedSteps[`st_${sIdx}`];
+                return `<li class="rounded-xl bg-slate-50/70 border border-slate-200/80 px-3 py-2.5 cursor-pointer hover:border-brand-300 transition ${done ? 'line-through text-slate-400' : ''}" data-cook-step="st_${sIdx}"><span class="font-bold text-brand-700 mr-1">${st.stage}:</span><span>${st.text}</span>${timerBtn}</li>`;
+              }).join('') : r.steps.map((st, sIdx) => {
+                const done = !!_recipeModalSession.checkedSteps[`st_${sIdx}`];
+                return `<li class="list-decimal ml-5 cursor-pointer hover:text-brand-700 transition ${done ? 'line-through text-slate-400' : ''}" data-cook-step="st_${sIdx}">${st}</li>`;
+              }).join('')}
+            </ol>
           </div>
 
           ${cul ? `
@@ -1237,7 +1381,7 @@ function iconSvg(name, cls = 'w-4 h-4') {
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                 <div class="rounded-xl bg-white border border-amber-100 p-2.5 space-y-1.5">
-                  <p class="text-[11px] font-bold text-slate-700">Gia vị ướp / Pha sốt chính</p>
+                  <p class="text-[11px] font-bold text-slate-700">Gia vị ướp / Pha vị</p>
                   <ul class="space-y-1">
                     ${cul.marinade.map((sp, i) => {
                       const k = `mar_${i}`;
@@ -1247,7 +1391,7 @@ function iconSvg(name, cls = 'w-4 h-4') {
                   </ul>
                 </div>
                 <div class="rounded-xl bg-white border border-amber-100 p-2.5 space-y-1.5">
-                  <p class="text-[11px] font-bold text-slate-700">Rau thơm, Nêm cuối &amp; Nước chấm</p>
+                  <p class="text-[11px] font-bold text-slate-700">Rau thơm, Nêm cuối &amp; Ghi chú</p>
                   <ul class="space-y-1">
                     ${cul.finishing.map((sp, i) => {
                       const k = `fin_${i}`;
@@ -1268,21 +1412,6 @@ function iconSvg(name, cls = 'w-4 h-4') {
               </details>
             </div>
           ` : ''}
-
-          <div id="recSecSteps">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">${isOut ? 'Hướng dẫn gọi món &amp; ăn chuẩn tại quán' : 'Quy trình nấu từng bước (chạm bước đã xong để gạch ngang)'}</h4>
-            <ol class="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
-              ${cul ? cul.fullSteps.map((st, sIdx) => {
-                const minMatch = st.text.match(/(\d+)\s*(?:–|-)?\s*(?:\d+\s*)?phút/i);
-                const timerBtn = minMatch ? `<button type="button" data-timer-min="${minMatch[1]}" class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded bg-brand-50 border border-brand-200 text-brand-700 text-[10px] font-bold hover:bg-brand-100">⏱ ${minMatch[1]}p</button>` : '';
-                const done = !!_recipeModalSession.checkedSteps[`st_${sIdx}`];
-                return `<li class="rounded-xl bg-slate-50/70 border border-slate-200/80 px-3 py-2 cursor-pointer hover:border-brand-300 transition ${done ? 'line-through text-slate-400' : ''}" data-cook-step="st_${sIdx}"><span class="font-bold text-brand-700 mr-1">${st.stage}:</span><span>${st.text}</span>${timerBtn}</li>`;
-              }).join('') : r.steps.map((st, sIdx) => {
-                const done = !!_recipeModalSession.checkedSteps[`st_${sIdx}`];
-                return `<li class="list-decimal ml-5 cursor-pointer hover:text-brand-700 transition ${done ? 'line-through text-slate-400' : ''}" data-cook-step="st_${sIdx}">${st}</li>`;
-              }).join('')}
-            </ol>
-          </div>
         </div>
 
         <!-- TAB 2: 26 NUTRIENTS + MACRO + SALT/OIL TIPS + HAND PORTION -->
@@ -1525,7 +1654,11 @@ function iconSvg(name, cls = 'w-4 h-4') {
         el.classList.toggle('hidden', !show);
         if (show) { el.classList.remove('tab-fade-in'); void el.offsetWidth; el.classList.add('tab-fade-in'); }
       });
-      if (tabName === 'calculator') renderCalculator();
+      if (tabName === 'calculator') {
+        renderCalculator();
+        const sb = document.getElementById('calcStickyKpiBar');
+        if (sb) { sb.classList.add('max-h-0', 'opacity-0', 'pointer-events-none', '!py-0', '!border-0', 'overflow-hidden'); }
+      }
       if (tabName === 'compare') renderCompare();
       if (tabName === 'diets') renderDietDetail();
       if (tabName === 'meals') renderMeals();
@@ -1773,14 +1906,22 @@ function iconSvg(name, cls = 'w-4 h-4') {
                     <span class="text-amber-600 font-semibold">${dp ? '★'.repeat(dp.vnFitStars) + '☆'.repeat(5 - dp.vnFitStars) : ''} <span class="text-slate-600 font-normal">${dp ? dp.vnFitLabel : ''}</span></span>
                     <strong class="text-emerald-800 tabular-nums">~${formatVnd(g.totalCost / 14 / hh)}/người/ngày</strong>
                   </div>
-                  <p class="text-xs text-emerald-900"><strong>✓ Ưu điểm:</strong> ${d.pros}</p>
-                  ${dp ? `<p class="text-xs text-rose-800"><strong>✕ Nhược điểm:</strong> ${dp.consList[0]}</p>` : ''}
+                  <details class="group">
+                    <summary class="text-xs font-semibold text-brand-700 cursor-pointer select-none list-none flex items-center justify-between py-0.5">
+                      <span>Ưu điểm, Nhược điểm &amp; Lưu ý y khoa</span>
+                      <span class="text-[11px] group-open:rotate-180 transition-transform">▾</span>
+                    </summary>
+                    <div class="pt-2 space-y-2">
+                      <p class="text-xs text-emerald-900"><strong>✓ Ưu điểm:</strong> ${d.pros}</p>
+                      ${dp ? `<p class="text-xs text-rose-800"><strong>✕ Nhược điểm:</strong> ${dp.consList[0]}</p>` : ''}
+                      <p class="text-xs text-amber-800 bg-amber-50/70 rounded-xl px-2.5 py-1.5"><strong>Lưu ý:</strong> ${d.medicalWarnings[0]}</p>
+                    </div>
+                  </details>
                 `;
               })()}
-              <p class="text-xs text-amber-800 bg-amber-50/70 rounded-xl px-2.5 py-1.5"><strong>Lưu ý:</strong> ${d.medicalWarnings[0]}</p>
               <div class="flex items-center gap-2 pt-1">
-                <button type="button" data-cmp-detail="${d.id}" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800">Xem chi tiết</button>
-                <button type="button" data-cmp-meal="${d.id}" class="flex-1 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-xs font-semibold text-white">Mở thực đơn 14 ngày</button>
+                <button type="button" data-cmp-detail="${d.id}" class="flex-1 min-h-[40px] py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800">Xem chi tiết</button>
+                <button type="button" data-cmp-meal="${d.id}" class="flex-1 min-h-[40px] py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-xs font-semibold text-white">Mở thực đơn 14 ngày</button>
               </div>
             </div>
           `;
@@ -1838,24 +1979,27 @@ function iconSvg(name, cls = 'w-4 h-4') {
                 <ul class="space-y-1.5 text-xs sm:text-sm text-rose-950 list-disc pl-5">${dp.consList.map(x => `<li>${x}</li>`).join('')}</ul>
               </div>
             </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">${iconSvg('calendar-clock', 'w-4 h-4 text-brand-600')}<span>Lộ trình thích nghi 14 ngày của cơ thể</span></h3>
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+            <details class="group bg-white rounded-2xl border border-slate-200 p-5 shadow-sm" ${window.innerWidth >= 768 ? 'open' : ''}>
+              <summary class="text-sm font-bold text-slate-900 flex items-center justify-between gap-2 cursor-pointer select-none list-none"><span class="flex items-center gap-2">${iconSvg('calendar-clock', 'w-4 h-4 text-brand-600')}<span>Lộ trình thích nghi 14 ngày của cơ thể</span></span><span class="text-xs text-slate-400 group-open:rotate-180 transition-transform md:hidden">▾</span></summary>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm pt-3">
                 <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-1"><p class="text-[11px] font-bold uppercase tracking-wide text-brand-700">Ngày 1 – 3 • Khởi động</p><p class="text-slate-700 leading-relaxed">${dp.adaptationTimeline.d1_3}</p></div>
                 <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-1"><p class="text-[11px] font-bold uppercase tracking-wide text-amber-700">Ngày 4 – 7 • Vượt ngưỡng</p><p class="text-slate-700 leading-relaxed">${dp.adaptationTimeline.d4_7}</p></div>
                 <div class="rounded-xl bg-emerald-50/60 border border-emerald-200 p-3.5 space-y-1"><p class="text-[11px] font-bold uppercase tracking-wide text-emerald-700">Tuần 2 • Ổn định</p><p class="text-slate-700 leading-relaxed">${dp.adaptationTimeline.w2}</p></div>
               </div>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2.5">
-                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">${iconSvg('alert-triangle', 'w-4 h-4 text-amber-600')}<span>3 Sai lầm phổ biến hay làm hỏng kết quả</span></h3>
-                <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700 list-disc pl-5">${dp.commonMistakes.map(x => `<li>${x}</li>`).join('')}</ul>
+            </details>
+            <details class="group bg-white rounded-2xl border border-slate-200 p-5 shadow-sm" ${window.innerWidth >= 768 ? 'open' : ''}>
+              <summary class="text-sm font-bold text-slate-900 flex items-center justify-between gap-2 cursor-pointer select-none list-none"><span>⚠️ Sai lầm cần tránh &amp; Chống chỉ định</span><span class="text-xs text-slate-400 group-open:rotate-180 transition-transform md:hidden">▾</span></summary>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3">
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+                  <h4 class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-2">${iconSvg('alert-triangle', 'w-4 h-4 text-amber-600')}<span>3 Sai lầm hay gặp</span></h4>
+                  <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700 list-disc pl-5">${dp.commonMistakes.map(x => `<li>${x}</li>`).join('')}</ul>
+                </div>
+                <div class="rounded-xl bg-rose-50/40 border border-rose-200/80 p-4 space-y-2">
+                  <h4 class="text-xs sm:text-sm font-bold text-rose-900 flex items-center gap-2">${iconSvg('ban', 'w-4 h-4 text-rose-600')}<span>Ai KHÔNG nên tự ý áp dụng?</span></h4>
+                  <ul class="space-y-1.5 text-xs sm:text-sm text-rose-900 list-disc pl-5">${dp.notFor.map(x => `<li>${x}</li>`).join('')}</ul>
+                </div>
               </div>
-              <div class="bg-rose-50/40 rounded-2xl border border-rose-200/80 p-5 shadow-sm space-y-2.5">
-                <h3 class="text-sm font-bold text-rose-900 flex items-center gap-2">${iconSvg('ban', 'w-4 h-4 text-rose-600')}<span>Ai KHÔNG nên tự ý áp dụng?</span></h3>
-                <ul class="space-y-1.5 text-xs sm:text-sm text-rose-900 list-disc pl-5">${dp.notFor.map(x => `<li>${x}</li>`).join('')}</ul>
-              </div>
-            </div>
+            </details>
           `;
         })()}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -1879,8 +2023,18 @@ function iconSvg(name, cls = 'w-4 h-4') {
     function formatGramsAndVn(ingObj, grams) {
       const gStr = grams >= 1000 ? `${(grams / 1000).toFixed(2).replace(/\.00$/, '')} kg` : `${Math.round(grams).toLocaleString('vi-VN')}g`;
       if (ingObj.vnUnit && ingObj.vnUnit.grams > 0) {
+        const cleanUnit = ingObj.vnUnit.label.replace(/^1\s+/, '');
         const count = +(grams / ingObj.vnUnit.grams).toFixed(1);
-        if (count >= 0.5 && count <= 12) return `${gStr} (~${String(count).replace(/\.0$/, '')} × ${ingObj.vnUnit.label.replace(/^1\s+/, '')})`;
+        if (Math.abs(count - 1) <= 0.15) {
+          return /^\d/.test(cleanUnit) ? `${gStr} (~${cleanUnit})` : `${gStr} (~1 ${cleanUnit})`;
+        }
+        if (Math.abs(count - 0.5) <= 0.1) {
+          return /^\d/.test(cleanUnit) ? `${gStr} (~1/2 phần)` : `${gStr} (~1/2 ${cleanUnit})`;
+        }
+        if (count >= 0.7 && count <= 12) {
+          const niceCnt = Math.abs(count - Math.round(count)) <= 0.2 ? String(Math.round(count)) : String(count).replace('.', ',');
+          return /^\d/.test(cleanUnit) ? `${gStr} (~${niceCnt} phần)` : `${gStr} (~${niceCnt} ${cleanUnit})`;
+        }
       }
       return gStr;
     }
@@ -1914,11 +2068,11 @@ function iconSvg(name, cls = 'w-4 h-4') {
 
       const hh = Math.max(1, Number(state.householdSize) || 1);
       days.forEach(dk => {
-        const dayScale = getDayPortionScale(dietId, dk);
+        const slotScales = getDaySlotScales(dietId, dk);
         getMealSlotsForDiet(dietId).forEach(slot => {
           const { recipe: baseRec } = getSelectedRecipeFor(dietId, dk, slot.key);
           if (!baseRec) return;
-          const recipe = scaleRecipe(baseRec, dayScale, dietId);
+          const recipe = scaleRecipe(baseRec, slotScales[slot.key] || 1.0, dietId);
           recipe.items.forEach(({ ingId, grams }) => {
             const ingObj = INGREDIENTS[ingId];
             if (!ingObj) return;
@@ -2069,6 +2223,12 @@ function iconSvg(name, cls = 'w-4 h-4') {
       state.dailyConsumedKcal[activeDate] = completedKcal;
       const syncHint = document.getElementById('syncKcalHint');
       if (syncHint) syncHint.textContent = completedKcal > 0 ? `Đã nạp ${completedKcal.toLocaleString('vi-VN')} kcal (${activeDate})` : 'Tick các bữa đã ăn để đồng bộ sang Adaptive TDEE';
+      const kSub = document.getElementById('iosStripKcalSub');
+      if (kSub) {
+        kSub.textContent = Math.abs(plannedKcal - m.targetKcal) >= 2
+          ? `Đã ăn (Đích ${m.targetKcal.toLocaleString('vi-VN')})`
+          : 'Calo đã ăn';
+      }
       const kTxt = document.getElementById('iosStripKcalText');
       if (kTxt) kTxt.textContent = `${completedKcal.toLocaleString('vi-VN')} / ${plannedKcal.toLocaleString('vi-VN')} kcal`;
       const kBar = document.getElementById('iosStripKcalBar');
@@ -2146,6 +2306,7 @@ function iconSvg(name, cls = 'w-4 h-4') {
       const m = calcMetrics();
       const weekStats = aggregateGroceriesV4(diet.id, 'fortnight', state.selectedDay);
 
+      const daySlotScales = getDaySlotScales(diet.id, state.selectedDay);
       const dayScale = getDayPortionScale(diet.id, state.selectedDay);
       const autoScaleCb = document.getElementById('toggleAutoScale');
       if (autoScaleCb) autoScaleCb.checked = !!state.autoScalePortions;
@@ -2154,7 +2315,7 @@ function iconSvg(name, cls = 'w-4 h-4') {
 
       document.getElementById('mealDayTitle').textContent = `Tiến độ ${dayObj.label}`;
       document.getElementById('mealScaleBadge').textContent = state.autoScalePortions && Math.abs(dayScale - 1) >= 0.02
-        ? `Mục tiêu ${m.targetKcal.toLocaleString('vi-VN')} kcal (Khẩu phần ×${dayScale})`
+        ? `Mục tiêu ${m.targetKcal.toLocaleString('vi-VN')} kcal (Căn theo bữa)`
         : `Mục tiêu ${m.targetKcal.toLocaleString('vi-VN')} kcal`;
       document.getElementById('microCardTitle').textContent = `Vi chất trọng tâm (${diet.shortName} • ${dayObj.label})`;
 
@@ -2212,7 +2373,8 @@ function iconSvg(name, cls = 'w-4 h-4') {
         if (!baseRecipe) {
           return `<div class="bg-amber-50 rounded-2xl border border-amber-200 p-4 text-xs sm:text-sm text-amber-900"><strong>${slot.label}:</strong> Không có món phù hợp sau khi áp bộ lọc dị ứng hiện tại.</div>`;
         }
-        const recipe = scaleRecipe(baseRecipe, dayScale);
+        const slotScale = daySlotScales[slot.key] || 1.0;
+        const recipe = scaleRecipe(baseRecipe, slotScale);
         const dateCheckKey = getMealCheckKey(diet.id, state.selectedDay, slot.key);
         const isChecked = !!(state.checkedMeals[dateCheckKey] ?? state.checkedMeals[swapKey]);
         plannedKcal += recipe.kcal;
@@ -2236,30 +2398,28 @@ function iconSvg(name, cls = 'w-4 h-4') {
           <div data-meal-card class="bg-white rounded-2xl border transition p-3.5 shadow-sm meal-accent-${slot.key} ${isChecked ? 'border-brand-500 bg-brand-50/30' : 'border-slate-200'}">
             <div class="flex items-start gap-2.5 sm:gap-3">
               <button type="button" data-check-meal="${dateCheckKey}" data-legacy-check="${swapKey}" data-checked-now="${isChecked ? '1' : '0'}" class="w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 text-base font-bold transition ${isChecked ? 'bg-brand-600 border-brand-600 text-white shadow-sm' : 'border-slate-300 bg-white hover:border-brand-500 text-transparent'}" aria-label="Hoàn thành ${slot.label}">✓</button>
-              <button type="button" data-open-recipe="${recipe.id}" class="flex items-start gap-2.5 sm:gap-3 flex-1 min-w-0 text-left group">
+              <button type="button" data-open-recipe="${recipe.id}" data-recipe-scale="${slotScale}" class="flex items-start gap-2.5 sm:gap-3 flex-1 min-w-0 text-left group">
                 <img src="${getDishArtwork(recipe)}" alt="${escapeHtml(recipe.title)}" class="w-16 h-16 rounded-xl object-cover border border-slate-200 shrink-0 shadow-sm" loading="lazy" />
                 <div class="space-y-1 flex-1 min-w-0">
-                  <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
-                    <span class="font-bold uppercase tracking-wide text-brand-700">${slot.label}</span>
-                    <span>•</span>
-                    <span>${isOut ? '🍜 Hàng quán' : `🏠 ${recipe.prepMins}p`}</span>
-                    <span>•</span>
-                    <span>${recipe.region}</span>
-                    ${isFav ? '<span class="text-rose-500 font-bold" title="Món yêu thích">♥</span>' : ''}
+                  <div class="flex items-center gap-1.5 text-[11px] text-slate-500 min-w-0">
+                    <span class="font-bold uppercase tracking-wide text-brand-700 shrink-0">${slot.label}</span>
+                    <span class="truncate">· ${isOut ? '🍜 Hàng quán' : `🏠 ${recipe.prepMins}p`} · ${recipe.region === 'Phổ biến' ? '3 miền' : recipe.region}</span>
+                    ${isFav ? '<span class="text-rose-500 font-bold shrink-0" title="Món yêu thích">♥</span>' : ''}
                   </div>
                   <h4 data-meal-title class="text-[15px] font-bold leading-snug line-clamp-2 group-hover:text-brand-700 transition ${isChecked ? 'line-through text-slate-500' : 'text-slate-900'}">${escapeHtml(recipe.title)}</h4>
-                  <p class="text-xs font-medium text-slate-600 tabular-nums truncate">
-                    <strong class="text-slate-900">${recipe.kcal} kcal</strong> • <strong class="text-brand-700">${formatVnd(recipe.costVnd)}</strong> • P ${recipe.protein}g • C ${recipe.carb}g • F ${recipe.fat}g
-                  </p>
+                  <div class="space-y-0.5 tabular-nums">
+                    <p class="text-xs font-medium text-slate-700"><strong class="text-slate-900">${recipe.kcal} kcal</strong> · <strong class="text-brand-700">${formatVnd(recipe.costVnd)}</strong></p>
+                    <p class="text-[11px] font-medium text-slate-500">Đạm <strong class="text-slate-800">${recipe.protein}g</strong> · Bột <strong class="text-slate-800">${recipe.carb}g</strong> · Béo <strong class="text-slate-800">${recipe.fat}g</strong></p>
+                  </div>
                   <div class="w-full h-1 rounded-full overflow-hidden flex bg-slate-100" title="Tỷ lệ Calo: Carb ${cP}% • Protein ${pP}% • Fat ${fP}%"><div class="bg-sky-500 h-full" style="width:${cP}%"></div><div class="bg-emerald-500 h-full" style="width:${pP}%"></div><div class="bg-amber-400 h-full" style="width:${fP}%"></div></div>
                 </div>
               </button>
-              <div class="flex flex-col items-end gap-1.5 shrink-0">
-                <button type="button" data-swap-meal="${swapKey}" data-slot="${slot.key}" class="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-700 text-xs font-semibold flex items-center gap-1 transition" title="Đổi món (${idx + 1}/${total})">
+              <div class="flex flex-col items-end gap-2 shrink-0">
+                <button type="button" data-swap-meal="${swapKey}" data-slot="${slot.key}" class="h-10 min-w-[60px] px-2.5 rounded-xl bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-700 text-xs font-semibold flex items-center justify-center gap-1 transition" title="Đổi món (${idx + 1}/${total})">
                   ${iconSvg('shuffle', 'w-3.5 h-3.5')}
                   <span>Đổi</span>
                 </button>
-                <button type="button" data-meal-menu="${recipe.id}" data-meal-slot="${escapeHtml(slot.label)}" class="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-500 flex items-center justify-center transition" aria-label="Tùy chọn món ăn" title="Mẹo muối/dầu, Yêu thích, Ẩn món">
+                <button type="button" data-meal-menu="${recipe.id}" data-meal-slot="${escapeHtml(slot.label)}" data-meal-scale="${slotScale}" class="w-10 h-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-500 flex items-center justify-center transition" aria-label="Tùy chọn món ăn" title="Mẹo muối/dầu, Yêu thích, Ẩn món">
                   ${iconSvg('more-horizontal', 'w-4 h-4')}
                 </button>
               </div>
@@ -2386,6 +2546,12 @@ function iconSvg(name, cls = 'w-4 h-4') {
       if (dLbl) dLbl.textContent = getActiveLogDate() === getTodayStr() ? `Hôm nay (${dayObj.short})` : `${getActiveLogDate().slice(5).split('-').reverse().join('/')} (${dayObj.short})`;
       const dPill = document.getElementById('iosStripDietPill');
       if (dPill) dPill.textContent = diet.shortName;
+      const kSub = document.getElementById('iosStripKcalSub');
+      if (kSub) {
+        kSub.textContent = Math.abs(plannedKcal - m.targetKcal) >= 2
+          ? `Đã ăn (Đích ${m.targetKcal.toLocaleString('vi-VN')})`
+          : 'Calo đã ăn';
+      }
       const kTxt = document.getElementById('iosStripKcalText');
       if (kTxt) kTxt.textContent = `${completedKcal.toLocaleString('vi-VN')} / ${plannedKcal.toLocaleString('vi-VN')} kcal`;
       const kBar = document.getElementById('iosStripKcalBar');
@@ -2585,10 +2751,11 @@ function iconSvg(name, cls = 'w-4 h-4') {
         updateMealProgressAndMicrosDom();
         saveState();
       }));
-      container.querySelectorAll('[data-open-recipe]').forEach(btn => btn.addEventListener('click', () => openRecipeModal(btn.dataset.openRecipe, dayScale)));
+      container.querySelectorAll('[data-open-recipe]').forEach(btn => btn.addEventListener('click', () => openRecipeModal(btn.dataset.openRecipe, Number(btn.dataset.recipeScale || 1))));
       container.querySelectorAll('[data-meal-menu]').forEach(btn => btn.addEventListener('click', () => {
         const recId = btn.dataset.mealMenu;
         const slotLbl = btn.dataset.mealSlot || 'Món ăn';
+        const mealScale = Number(btn.dataset.mealScale || 1);
         const rec = ENRICHED_RECIPES.find(x => x.id === recId);
         const sheet = document.getElementById('mealActionSheet');
         if (!rec || !sheet) return;
@@ -2608,7 +2775,7 @@ function iconSvg(name, cls = 'w-4 h-4') {
           </div>
         `;
         const closeAct = () => { sheet.classList.add('hidden'); syncBodyScrollLock(); };
-        mBody.querySelector('#btnActOpenRecipe').addEventListener('click', () => { closeAct(); openRecipeModal(recId, dayScale); });
+        mBody.querySelector('#btnActOpenRecipe').addEventListener('click', () => { closeAct(); openRecipeModal(recId, mealScale); });
         mBody.querySelector('#btnActFav').addEventListener('click', () => {
           const set = new Set(Array.isArray(state.favoriteRecipes) ? state.favoriteRecipes : []);
           if (set.has(recId)) { set.delete(recId); showToast('Đã bỏ yêu thích món này.'); }
@@ -2816,11 +2983,11 @@ function iconSvg(name, cls = 'w-4 h-4') {
       let sumKcal = 0, sumSodium = 0, sumSugar = 0, sumCost = 0, sumWaterMl = 0, waterHitDays = 0;
       const targetWaterMl = Math.round((state.profile.weight || 68) * 35 / 50) * 50;
       weekDays.forEach(d => {
-        const sc = getDayPortionScale(diet.id, d.key);
+        const slotScales = getDaySlotScales(diet.id, d.key);
         getMealSlotsForDiet(diet.id).forEach(s => {
           const { recipe: bRec } = getSelectedRecipeFor(diet.id, d.key, s.key);
           if (!bRec) return;
-          const r = scaleRecipe(bRec, sc, diet.id);
+          const r = scaleRecipe(bRec, slotScales[s.key] || 1.0, diet.id);
           sumKcal += r.kcal; sumSodium += r.micro.sodium; sumSugar += r.addedSugar || 0; sumCost += r.costVnd;
         });
         const calKey = getDateForDayKey(d.key);
@@ -2886,8 +3053,8 @@ function iconSvg(name, cls = 'w-4 h-4') {
         const diff = stats.adaptiveTdee - m.formulaTdee;
         document.getElementById('adaptiveInsightText').innerHTML = `Dựa trên lượng nạp trung bình <strong>${stats.avgKcal.toLocaleString('vi-VN')} kcal/ngày</strong> và tốc độ thay đổi cân nặng trượt 7 ngày (<strong>${rateSign}${stats.weeklyRate} kg/tuần</strong>), mức tiêu hao thực tế (Adaptive TDEE) ước tính khoảng <strong>${stats.adaptiveTdee.toLocaleString('vi-VN')} kcal/ngày</strong> — ${diff >= 0 ? `cao hơn ${diff}` : `thấp hơn ${Math.abs(diff)}`} kcal so với công thức Mifflin-St Jeor.${stats.isPreliminary ? ' <em>(Ước tính sơ bộ vì chưa đủ 14 ngày ghi nhận — hãy nhập đều 2 tuần để số ổn định nhất.)</em>' : ''}`;
         toggleBtn.disabled = false;
-        toggleBtn.textContent = state.useAdaptiveTdee ? 'Đang dùng Adaptive TDEE (Tắt)' : 'Áp dụng Adaptive TDEE';
-        toggleBtn.className = state.useAdaptiveTdee ? 'mt-2 w-full py-1.5 px-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition' : 'mt-2 w-full py-1.5 px-2.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition';
+        toggleBtn.textContent = state.useAdaptiveTdee ? 'Đang bật (Tắt)' : 'Áp dụng mức này';
+        toggleBtn.className = state.useAdaptiveTdee ? 'mt-2 w-full min-h-[38px] py-2 px-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold transition' : 'mt-2 w-full min-h-[38px] py-2 px-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition';
       } else {
         document.getElementById('progLatestWeight').textContent = stats.logs.length ? `${stats.logs[stats.logs.length - 1].weight} kg` : '—';
         document.getElementById('progWeightDelta').textContent = 'Cần tối thiểu 4 ngày dữ liệu';
@@ -2897,7 +3064,7 @@ function iconSvg(name, cls = 'w-4 h-4') {
         document.getElementById('adaptiveInsightText').textContent = 'Hãy ghi ít nhất 4 ngày cân nặng và calo thực nạp để hệ thống tính toán Adaptive TDEE thực tế.';
         toggleBtn.disabled = true;
         toggleBtn.textContent = 'Cần thêm dữ liệu';
-        toggleBtn.className = 'mt-2 w-full py-1.5 px-2.5 rounded-lg bg-slate-700 text-slate-400 text-xs font-semibold cursor-not-allowed';
+        toggleBtn.className = 'mt-2 w-full min-h-[38px] py-2 px-2.5 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700/70 dark:text-emerald-300/60 text-xs font-semibold cursor-not-allowed';
       }
 
       const labels = stats.logs.map(l => l.date.slice(5).replace('-', '/'));
@@ -3288,7 +3455,7 @@ function iconSvg(name, cls = 'w-4 h-4') {
         }));
       }
       const loadMoreBtn = document.getElementById('btnDbLoadMore');
-      if (loadMoreBtn) loadMoreBtn.addEventListener('click', () => { dbVisibleLimit += 30; renderDatabase(); });
+      if (loadMoreBtn) loadMoreBtn.addEventListener('click', () => { dbVisibleLimit += 20; renderDatabase(); });
     }
 
 
@@ -3442,7 +3609,7 @@ function iconSvg(name, cls = 'w-4 h-4') {
               <span class="text-[11px] text-slate-500">Xếp hạng theo 1 đơn vị Việt thực tế</span>
             </div>
             <div class="md:hidden space-y-2">
-              ${topFoods.map((f, idx) => `
+              ${topFoods.slice(0, 6).map((f, idx) => `
                 <div class="rounded-xl border border-slate-200 bg-white p-3 space-y-1.5">
                   <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
@@ -3458,6 +3625,29 @@ function iconSvg(name, cls = 'w-4 h-4') {
                   <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${isMax ? 'bg-amber-500' : 'bg-brand-600'}" style="width:${Math.min(100, f.pctDay)}%"></div></div>
                 </div>
               `).join('')}
+              ${topFoods.length > 6 ? `
+                <details class="group">
+                  <summary class="w-full py-2.5 px-3 rounded-xl bg-slate-100 text-xs font-bold text-slate-700 text-center cursor-pointer select-none list-none">Xem thêm Top 7–${topFoods.length} thực phẩm ▾</summary>
+                  <div class="space-y-2 mt-2">
+                    ${topFoods.slice(6).map((f, idx) => `
+                      <div class="rounded-xl border border-slate-200 bg-white p-3 space-y-1.5">
+                        <div class="flex items-start justify-between gap-2">
+                          <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-900 truncate"><span class="text-brand-700 mr-1">#${idx + 7}</span>${f.ing.name}</p>
+                            <p class="text-[10px] text-slate-400">${f.ing.cat} • ${+f.per100.toFixed(1)} ${n.unit}/100g</p>
+                          </div>
+                          <span class="text-xs font-bold ${isMax && f.pctDay >= 40 ? 'text-rose-600' : 'text-brand-700'} shrink-0 tabular-nums">${f.pctDay}% ${isMax ? 'trần' : 'ngày'}</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs tabular-nums">
+                          <span><strong class="${isMax ? 'text-amber-800' : 'text-slate-900'}">${+(f.perUnit).toFixed(f.perUnit < 10 ? 1 : 0)} ${n.unit}</strong> <span class="text-[11px] text-slate-500">/ ${f.ing.vnUnit.label} (${f.ing.vnUnit.grams}g)</span></span>
+                          <span class="text-[11px] font-semibold text-slate-600">~${formatVnd(f.unitCost)}</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${isMax ? 'bg-amber-500' : 'bg-brand-600'}" style="width:${Math.min(100, f.pctDay)}%"></div></div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </details>
+              ` : ''}
             </div>
             <div class="hidden md:block overflow-x-auto rounded-xl border border-slate-200">
               <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -3651,17 +3841,17 @@ function iconSvg(name, cls = 'w-4 h-4') {
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-2.5">
-            <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
-              <label for="obAge" class="block text-[11px] font-bold text-slate-500 mb-1">Tuổi</label>
+          <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-2.5 sm:p-3 shadow-sm min-w-0">
+              <label for="obAge" class="block text-[11px] font-bold text-slate-500 mb-1 truncate">Tuổi</label>
               <input id="obAge" type="number" min="15" max="85" value="${p.age}" class="w-full text-lg font-extrabold text-slate-900 bg-transparent focus:outline-none tabular-nums" />
             </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
-              <label for="obHeight" class="block text-[11px] font-bold text-slate-500 mb-1">Cao (cm)</label>
+            <div class="bg-white rounded-2xl border border-slate-200 p-2.5 sm:p-3 shadow-sm min-w-0">
+              <label for="obHeight" class="block text-[11px] font-bold text-slate-500 mb-1 truncate">Cao (cm)</label>
               <input id="obHeight" type="number" min="130" max="220" value="${p.height}" class="w-full text-lg font-extrabold text-slate-900 bg-transparent focus:outline-none tabular-nums" />
             </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
-              <label for="obWeight" class="block text-[11px] font-bold text-slate-500 mb-1">Nặng (kg)</label>
+            <div class="bg-white rounded-2xl border border-slate-200 p-2.5 sm:p-3 shadow-sm min-w-0">
+              <label for="obWeight" class="block text-[11px] font-bold text-slate-500 mb-1 truncate">Nặng (kg)</label>
               <input id="obWeight" type="number" min="35" max="180" step="0.5" value="${p.weight}" class="w-full text-lg font-extrabold text-slate-900 bg-transparent focus:outline-none tabular-nums" />
             </div>
           </div>
@@ -4485,7 +4675,7 @@ function iconSvg(name, cls = 'w-4 h-4') {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `nutriflow_v35_backup_${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `nutriflow_v36_backup_${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         URL.revokeObjectURL(url);
         showToast('Đã tải xuống file sao lưu JSON!');
@@ -4553,7 +4743,7 @@ function iconSvg(name, cls = 'w-4 h-4') {
           lines.push('\n📌 ĐỒ MUA THÊM NGOÀI THỰC ĐƠN');
           cgExtras.forEach(x => lines.push(`• ${x.name}${x.price > 0 ? ` — ${formatVnd(x.price)}` : ''}`));
         }
-        lines.push('\n— Tạo bởi NutriFlow V35');
+        lines.push('\n— Tạo bởi NutriFlow V36');
         copyText(lines.join('\n'), 'Đã sao chép phiếu đi chợ chuẩn Zalo — chỉ cần dán vào nhóm!');
       });
 
@@ -4594,8 +4784,8 @@ function iconSvg(name, cls = 'w-4 h-4') {
       document.getElementById('dbRegionFilter').addEventListener('change', e => { state.dbRegion = e.target.value; saveState(); renderDatabase(); });
       document.getElementById('dbSearchInput').addEventListener('input', e => { state.dbSearch = e.target.value; renderDatabase(); });
       document.getElementById('btnExportJson').addEventListener('click', () => {
-        const payload = JSON.stringify({ version: '35.0', ingredientsCount: Object.keys(INGREDIENTS).length, recipesCount: RECIPES.length, dietsCount: DIETS.length, ingredients: INGREDIENTS, recipes: RECIPES }, null, 2);
-        copyText(payload, 'Đã sao chép toàn bộ JSON dữ liệu chuẩn (V35)!');
+        const payload = JSON.stringify({ version: '36.0', ingredientsCount: Object.keys(INGREDIENTS).length, recipesCount: RECIPES.length, dietsCount: DIETS.length, ingredients: INGREDIENTS, recipes: RECIPES }, null, 2);
+        copyText(payload, 'Đã sao chép toàn bộ JSON dữ liệu chuẩn (V36)!');
       });
 
       // Modal events
@@ -5091,6 +5281,16 @@ function iconSvg(name, cls = 'w-4 h-4') {
         mainRaf = false;
         const y = window.scrollY || document.documentElement.scrollTop || 0;
         if (mainFab) mainFab.classList.toggle('visible', y > 320);
+        const calcSticky = document.getElementById('calcStickyKpiBar');
+        if (calcSticky && state.activeTab === 'calculator') {
+          const showSticky = y > 180;
+          calcSticky.classList.toggle('max-h-0', !showSticky);
+          calcSticky.classList.toggle('opacity-0', !showSticky);
+          calcSticky.classList.toggle('pointer-events-none', !showSticky);
+          calcSticky.classList.toggle('!py-0', !showSticky);
+          calcSticky.classList.toggle('!border-0', !showSticky);
+          calcSticky.classList.toggle('overflow-hidden', !showSticky);
+        }
         if (mainProg) {
           const maxScroll = Math.max(1, (document.documentElement.scrollHeight || 0) - (window.innerHeight || 0));
           const pct = Math.min(100, Math.max(0, (y / maxScroll) * 100));
