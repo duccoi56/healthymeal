@@ -1,4 +1,4 @@
-// NutriFlow V28 — Hybrid Storage (Sync localStorage + Persistent IndexedDB Mirror)
+// NutriFlow V35 — Hybrid Storage (Sync localStorage + Persistent IndexedDB Mirror)
 (function () {
   const DB_NAME = 'NutriFlowDB';
   const DB_VERSION = 1;
